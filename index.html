@@ -250,6 +250,17 @@
       <div id="gOut" class="calc-out"></div>
     </div>
 
+    <h2 data-i18n="gacha.h2">🎁 Ящики: гача-математика</h2>
+    <div class="panel">
+      <div class="frow">
+        <label class="f"><span data-i18n="gacha.price">Цена ящика (адена)</span><input type="number" id="gcPrice" min="0" step="any" placeholder="0"></label>
+        <div style="display:flex;align-items:flex-end;padding-bottom:4px"><button type="button" id="btnAddGacha" data-i18n="gacha.addItem">+ предмет в ящике</button></div>
+      </div>
+      <div id="gachaBox"></div>
+      <div class="muted" style="font-size:12px;margin:6px 0 0" data-i18n="gacha.hint">Поставь ✓ у целевого предмета — посчитаю, сколько ящиков в среднем нужно его выбить и что выгоднее.</div>
+      <div id="gachaOut" class="calc-out"></div>
+    </div>
+
     <h2 data-i18n="craft.h2">⚒️ Крафт vs покупка</h2>
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -329,6 +340,25 @@
           <tbody id="enchTbody"></tbody>
         </table>
       </div>
+    </div>
+    <h2 data-i18n="party.h2">⚖️ Раздел пати-фарма</h2>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--muted)" data-i18n="party.members">Игроки и их доход</span>
+        <button type="button" id="btnAddParty" data-i18n="party.addMember">+ игрок</button>
+      </div>
+      <div id="partyBox"></div>
+      <div class="frow">
+        <label class="f"><span data-i18n="party.expenses">Общие расходы пати</span><input type="number" id="ptExpenses" min="0" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="party.tax">Налог клана, %</span><input type="number" id="ptTax" min="0" max="100" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="party.mode">Режим дележа</span>
+          <select id="ptMode">
+            <option value="equal" data-i18n="party.modeEqual">Поровну</option>
+            <option value="prop" data-i18n="party.modeProp">По доходу</option>
+          </select>
+        </label>
+      </div>
+      <div id="partyOut" class="calc-out"></div>
     </div>
   </section>
 
@@ -656,6 +686,32 @@ ru: {
   'demo.spot1': 'Гнездо', 'demo.spot2': 'Ферма', 'demo.spot3': 'Катакомбы',
   'demo.item': 'Скролл заточки', 'demo.goal': 'Эпик-сет',
   'demo.boss': 'РБ у кратера', 'demo.cd': 'Ежедневный данж',
+  'gacha.h2': '🎁 Ящики: гача-математика',
+  'gacha.price': 'Цена ящика (адена)',
+  'gacha.addItem': '+ предмет в ящике',
+  'gacha.hint': 'Поставь ✓ у целевого предмета — посчитаю, сколько ящиков в среднем нужно его выбить и что выгоднее.',
+  'gacha.target': 'Цель', 'gacha.targetMark': '🎯',
+  'gacha.addFirst': 'Укажи цену ящика и добавь содержимое: шансы и цены предметов.',
+  'gacha.ev': 'Ожидаемая ценность содержимого: <b class="pos">{v}</b> · прибыль на ящик: <b class="{cls}">{p}</b> ({roi}%)',
+  'gacha.targetStats': 'Цель «{name}» ({p}%): в среднем <b>{e}</b> ящиков · медиана {med} · 90% до {p90} → ожидаемые затраты <b class="neg">{cost}</b>',
+  'gacha.buyMarket': '<b class="pos">выгоднее купить на рынке за {market}</b> — экономия {diff}',
+  'gacha.boxesFine': '<b class="pos">ящики терпимы</b> — рынок не сильно дешевле',
+  'gacha.noMarket': '<span class="muted">рыночной цены цели нет — решай сам: затраты на ящики {cost}</span>',
+  'gacha.noTarget': '<span class="muted">Отметь целевой предмет ✓ — посчитаю затраты на его выбивание.</span>',
+  'party.h2': '⚖️ Раздел пати-фарма',
+  'party.members': 'Игроки и их доход',
+  'party.addMember': '+ игрок',
+  'party.income': 'Доход (адена)',
+  'party.expenses': 'Общие расходы пати',
+  'party.tax': 'Налог клана, %',
+  'party.mode': 'Режим дележа',
+  'party.modeEqual': 'Поровну',
+  'party.modeProp': 'По доходу',
+  'party.enterName': 'Введите имя',
+  'party.addFirst': 'Добавь игроков и их доход за период.',
+  'party.pot': 'Котёл к дележу (после расходов и налога): <b class="pos">{v}</b> · всего нафармлено: {total}',
+  'party.colShare': 'Доля', 'party.colDiff': 'Разница',
+  'party.hintDiff': 'Разница «+» — игрок получает из котла больше, чем вложил; «−» — доплачивает.',
   'sess.editTitle': 'Редактировать', 'sess.delTitle': 'Удалить', 'common.del': 'Удалить',
 },
 en: {
@@ -859,6 +915,32 @@ en: {
   'demo.spot1': 'Nest', 'demo.spot2': 'Farm', 'demo.spot3': 'Catacombs',
   'demo.item': 'Enchant scroll', 'demo.goal': 'Epic set',
   'demo.boss': 'Crater RB', 'demo.cd': 'Daily dungeon',
+  'gacha.h2': '🎁 Boxes: gacha math',
+  'gacha.price': 'Box price (adena)',
+  'gacha.addItem': '+ item in box',
+  'gacha.hint': 'Put ✓ on the target item — I\'ll estimate how many boxes you need on average and what pays better.',
+  'gacha.target': 'Target', 'gacha.targetMark': '🎯',
+  'gacha.addFirst': 'Set the box price and add the contents: item chances and prices.',
+  'gacha.ev': 'Expected content value: <b class="pos">{v}</b> · profit per box: <b class="{cls}">{p}</b> ({roi}%)',
+  'gacha.targetStats': 'Target "{name}" ({p}%): on average <b>{e}</b> boxes · median {med} · 90% under {p90} → expected spend <b class="neg">{cost}</b>',
+  'gacha.buyMarket': '<b class="pos">buying on the market for {market} is better</b> — saving {diff}',
+  'gacha.boxesFine': '<b class="pos">boxes are tolerable</b> — the market is not much cheaper',
+  'gacha.noMarket': '<span class="muted">no market price for the target — judge yourself: boxes cost {cost}</span>',
+  'gacha.noTarget': '<span class="muted">Mark the target item ✓ and I\'ll estimate the cost of pulling it.</span>',
+  'party.h2': '⚖️ Party farm split',
+  'party.members': 'Players and their income',
+  'party.addMember': '+ player',
+  'party.income': 'Income (adena)',
+  'party.expenses': 'Shared party expenses',
+  'party.tax': 'Clan tax, %',
+  'party.mode': 'Split mode',
+  'party.modeEqual': 'Equally',
+  'party.modeProp': 'By income',
+  'party.enterName': 'Enter a name',
+  'party.addFirst': 'Add players and their income for the period.',
+  'party.pot': 'Pot to split (after expenses and tax): <b class="pos">{v}</b> · total farmed: {total}',
+  'party.colShare': 'Share', 'party.colDiff': 'Difference',
+  'party.hintDiff': 'A positive difference means the player takes more from the pot than they put in; negative means they pay in.',
   'sess.editTitle': 'Edit', 'sess.delTitle': 'Delete', 'common.del': 'Delete',
 }
 };
@@ -976,7 +1058,9 @@ function applyI18nStatic(){
 function setLang(v){
   lang = v; LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US';
   state.settings.lang = v;
-  save(); applyI18nStatic(); renderAll();
+  save(); applyI18nStatic(); initDynamicInputs();
+  calcCombo(); calcWorth(); calcGacha(); calcParty();
+  renderAll();
 }
 $('#langSel').value = lang;
 $('#langSel').addEventListener('change', e => setLang(e.target.value));
@@ -1552,6 +1636,107 @@ function calcCraft(){
   } else html += t('craft.enterMarket');
   box.innerHTML = `<div class="calc-ok">${html}</div>`;
 }
+
+/* ---------- 🎁 ящики: гача-математика ---------- */
+function addGachaRow(name = '', ch = '', price = ''){
+  const row = document.createElement('div'); row.className = 'gr-row item-row';
+  row.innerHTML =
+    `<input type="checkbox" class="gr-target" title="${esc(t('gacha.target'))}">
+     <input type="text" class="gr-name" placeholder="${esc(t('it.name'))}" value="${esc(name)}">
+     <input type="number" class="gr-ch" placeholder="${esc(t('ench.colChance'))} %" min="0" max="100" step="any" value="${ch}">
+     <input type="number" class="gr-price" placeholder="${esc(t('it.price'))}" min="0" step="any" value="${price}">
+     <button type="button" class="it-del gr-del">✕</button>`;
+  $('#gachaBox').appendChild(row);
+}
+function collectGacha(){
+  return [...document.querySelectorAll('#gachaBox .gr-row')].map(r => ({
+    name:   r.querySelector('.gr-name').value.trim(),
+    ch:     +r.querySelector('.gr-ch').value || 0,
+    price:  +r.querySelector('.gr-price').value || 0,
+    target: r.querySelector('.gr-target').checked
+  })).filter(x => x.name);
+}
+function calcGacha(){
+  const boxPrice = +$('#gcPrice').value || 0;
+  const rows = collectGacha();
+  const box = $('#gachaOut');
+  if(!rows.length || boxPrice <= 0){
+    box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('gacha.addFirst'))}</div>`; return;
+  }
+  const ev = rows.reduce((tt,x) => tt + x.ch/100*x.price, 0);
+  const per = ev - boxPrice, roi = per/boxPrice*100;
+  let html = t('gacha.ev', { v: fmt(ev), cls: per >= 0 ? 'pos' : 'neg', p: fmt(per), roi: fmtH(roi) });
+  const tgt = rows.find(x => x.target);
+  if(tgt){
+    const p = tgt.ch/100;
+    if(p > 0){
+      const e = 1/p;
+      const med = p < 1 ? Math.ceil(Math.log(0.5)/Math.log(1-p)) : 1;
+      const p90 = p < 1 ? Math.ceil(Math.log(0.1)/Math.log(1-p)) : 1;
+      const cost = e*boxPrice;
+      html += '<div style="margin-top:8px">' + t('gacha.targetStats',
+        { name: esc(tgt.name), p: fmtH(tgt.ch), e: fmtH(e), med: fmt(med), p90: fmt(p90), cost: fmt(cost) }) + '</div>';
+      if(tgt.price > 0 && cost > tgt.price)
+        html += '<div style="margin-top:6px">' + t('gacha.buyMarket', { market: fmt(tgt.price), diff: fmt(cost - tgt.price) }) + '</div>';
+      else if(tgt.price > 0)
+        html += '<div style="margin-top:6px">' + t('gacha.boxesFine') + '</div>';
+      else
+        html += '<div style="margin-top:6px">' + t('gacha.noMarket', { cost: fmt(cost) }) + '</div>';
+    }
+  } else html += '<div style="margin-top:6px">' + t('gacha.noTarget') + '</div>';
+  box.innerHTML = `<div class="calc-ok">${html}</div>`;
+}
+$('#gachaBox').addEventListener('input', calcGacha);
+$('#gachaBox').addEventListener('change', e => { if(e.target.classList.contains('gr-target')) calcGacha(); });
+$('#gachaBox').addEventListener('click', e => {
+  if(e.target.classList.contains('gr-del')){ e.target.closest('.gr-row').remove(); calcGacha(); }
+});
+$('#btnAddGacha').addEventListener('click', () => addGachaRow());
+['#gcPrice'].forEach(s => $(s).addEventListener('input', calcGacha));
+
+/* ---------- ⚖️ раздел пати-фарма ---------- */
+function addPartyRow(name = '', inc = ''){
+  const row = document.createElement('div'); row.className = 'pt-row item-row';
+  row.innerHTML =
+    `<input type="text" class="pt-name" placeholder="${esc(t('party.enterName'))}" value="${esc(name)}">
+     <input type="number" class="pt-inc" placeholder="${esc(t('party.income'))}" min="0" step="any" value="${inc}">
+     <button type="button" class="it-del pt-del">✕</button>`;
+  $('#partyBox').appendChild(row);
+}
+function calcParty(){
+  const rows = [...document.querySelectorAll('#partyBox .pt-row')].map(r => ({
+    name: r.querySelector('.pt-name').value.trim(),
+    inc:  +r.querySelector('.pt-inc').value || 0
+  })).filter(x => x.name);
+  const box = $('#partyOut');
+  if(!rows.length){ box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('party.addFirst'))}</div>`; return; }
+  const total = rows.reduce((tt,x) => tt + x.inc, 0);
+  const expenses = +$('#ptExpenses').value || 0;
+  const tax = Math.min(100, Math.max(0, +$('#ptTax').value || 0))/100;
+  const pot = Math.max(0, total - expenses)*(1 - tax);
+  const mode = $('#ptMode').value;
+  const shareOf = x => mode === 'prop'
+    ? (total > 0 ? pot*x.inc/total : 0)
+    : (rows.length ? pot/rows.length : 0);
+  const trs = rows.map(x => {
+    const sh = shareOf(x), diff = sh - x.inc;
+    return `<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.inc)}</td>
+      <td class="num pos">${fmt(sh)}</td>
+      <td class="num ${diff >= 0 ? 'pos' : 'neg'}">${diff >= 0 ? '+' : ''}${fmt(diff)}</td></tr>`;
+  }).join('');
+  box.innerHTML = `<div class="calc-ok"><div style="margin-bottom:10px">${t('party.pot', { v: fmt(pot), total: fmt(total) })}</div>
+    <table><thead><tr><th>${esc(t('th.char'))}</th><th class="num">${esc(t('party.income'))}</th>
+    <th class="num">${esc(t('party.colShare'))}</th><th class="num">${esc(t('party.colDiff'))}</th></tr></thead>
+    <tbody>${trs}</tbody></table>
+    <div class="muted" style="font-size:12px;margin-top:8px">${esc(t('party.hintDiff'))}</div></div>`;
+}
+$('#partyBox').addEventListener('input', calcParty);
+$('#partyBox').addEventListener('click', e => {
+  if(e.target.classList.contains('pt-del')){ e.target.closest('.pt-row').remove(); calcParty(); }
+});
+$('#btnAddParty').addEventListener('click', () => addPartyRow());
+['#ptExpenses','#ptTax','#ptMode'].forEach(s =>
+  $(s).addEventListener(s === '#ptMode' ? 'change' : 'input', calcParty));
 
 /* ---------- 🔨 заточка: калькулятор ---------- */
 function parseChanceTable(str){
@@ -2171,6 +2356,8 @@ function initDynamicInputs(){
   $('#craftBox').innerHTML = ''; addCraftRow();
   $('#buysBox').innerHTML = ''; addTradeRow('#buysBox');
   $('#sellsBox').innerHTML = ''; addTradeRow('#sellsBox');
+  $('#gachaBox').innerHTML = ''; addGachaRow();
+  $('#partyBox').innerHTML = ''; addPartyRow();
   $('#assetsBox').innerHTML = '';
   state.assets.forEach(a => addAssetRow(a.name, a.qty, a.price == null ? '' : a.price));
   if(!state.assets.length) addAssetRow();

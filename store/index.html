@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 Store Calc — монеты в рубли</title>
+<meta name="description" content="Конвертер L2 Store: монеты → рубли → адена. Сколько реально стоит предмет и что выгоднее — купить или нафармить.">
+<meta property="og:title" content="L2 Store Calc">
+<meta property="og:description" content="Монеты → рубли → адена: честная математика покупок в Lineage 2.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101218'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23d9a94f' stroke-width='4'/%3E%3Ctext x='32' y='41' font-size='22' text-anchor='middle' fill='%23d9a94f'%3E₽%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#101218; --panel:#191c24; --panel2:#20242e; --border:#2b303c;
+    --gold:#d9a94f; --gold2:#f0cf8a; --text:#e3e5ea; --muted:#9aa0ad;
+    --green:#7ec27a; --red:#e06c6c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 22px;border-bottom:1px solid var(--border);background:var(--panel)}
+  h1{font-size:20px;margin:0;color:var(--gold2);letter-spacing:.4px}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+  button:hover{border-color:var(--gold);color:var(--gold2)}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#1a1508;font-weight:600}
+  button.primary:hover{background:var(--gold2);color:#1a1508}
+  a.backlink{color:var(--muted);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:7px 14px}
+  a.backlink:hover{border-color:var(--gold);color:var(--gold2)}
+  header select{width:auto}
+  main{max-width:900px;margin:0 auto;padding:20px 22px 60px}
+  h2{font-size:16px;color:var(--gold2);margin:26px 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+  form .frow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:130px}
+  input,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--gold)}
+  .item-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .item-row .rate{min-width:130px;text-align:right;color:var(--gold2);font-size:13px}
+  .item-row.best .rate{color:var(--green);font-weight:700}
+  .it-del{padding:6px 10px}
+  .empty{color:var(--muted);text-align:center;padding:20px}
+  .muted{color:var(--muted)}
+  .pos{color:var(--green);font-weight:600}
+  .neg{color:var(--red);font-weight:600}
+  code{background:var(--panel2);padding:1px 6px;border-radius:5px;color:var(--gold2)}
+  .calc-out{margin-top:12px}
+  .calc-ok{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+  footer{max-width:900px;margin:0 auto;padding:0 22px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>💳 L2 Store Calc</h1>
+  <div class="hbtns">
+    <select id="langSel" aria-label="Language">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <a class="backlink" href="../">← <span data-i18n="hdr.back">К фарм-трекеру</span></a>
+  </div>
+</header>
+
+<main>
+  <h2 data-i18n="packs.h2">🪙 Мои пачки монет</h2>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:12px;color:var(--muted)" data-i18n="packs.note">Впиши пачки из L2 Store: цена в рублях и сколько монет даёт — получим честный курс.</span>
+      <button type="button" id="btnAddPack" data-i18n="packs.add">+ пачка</button>
+    </div>
+    <div id="packsBox"></div>
+    <div class="frow" style="margin-top:12px">
+      <label class="f"><span data-i18n="packs.use">Считать по пачке</span>
+        <select id="packSel"></select>
+      </label>
+    </div>
+  </div>
+
+  <h2 data-i18n="calc.h2">🧮 Сколько стоит предмет</h2>
+  <div class="panel">
+    <div class="frow">
+      <label class="f"><span data-i18n="calc.item">Предмет</span><input type="text" id="cItem" data-i18n-ph="calc.itemPh" placeholder="напр. Эпик-оружие"></label>
+      <label class="f"><span data-i18n="calc.coins">Стоит монет в Store</span><input type="number" id="cCoins" min="0" step="any" placeholder="0"></label>
+      <label class="f"><span data-i18n="calc.manualRate">Свой курс ₽/монета (опц.)</span><input type="number" id="cRate" min="0" step="any" placeholder="авто"></label>
+    </div>
+    <div class="frow">
+      <label class="f"><span data-i18n="calc.adena">Цена на рынке (адена, опц.)</span><input type="number" id="cAdena" min="0" step="any" placeholder="0"></label>
+      <label class="f"><span data-i18n="calc.farm">Мой профит в час (адена, опц.)</span><input type="number" id="cFarm" min="0" step="any" placeholder="0"></label>
+      <label class="f"><span data-i18n="calc.hourVal">Цена моего часа (₽, опц.)</span><input type="number" id="cHourVal" min="0" step="any" placeholder="0"></label>
+    </div>
+    <div id="calcOut" class="calc-out"></div>
+  </div>
+</main>
+
+<footer data-i18n="foot.text">Всё считается локально в твоём браузере. Курс зависит от твоих пачек — впиши реальные цены из L2 Store.</footer>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+const LS_KEY = 'l2_store_calc_v1';
+let db = load();
+let lang = db.lang || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+let LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US';
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      return {
+        packs: Array.isArray(s.packs) ? s.packs.filter(p => p && p.id) : [],
+        sel: typeof s.sel === 'string' ? s.sel : '',
+        calc: (s.calc && typeof s.calc === 'object') ? s.calc : {},
+        lang: typeof s.lang === 'string' ? s.lang : undefined
+      };
+    }
+  }catch(e){ console.error(e); }
+  return { packs: [], sel: '', calc: {}, lang: undefined };
+}
+function save(){ db.lang = lang; localStorage.setItem(LS_KEY, JSON.stringify(db)); }
+
+/* ---------- i18n ---------- */
+const I18N = {
+ru: {
+  'hdr.back': 'К фарм-трекеру',
+  'packs.h2': '🪙 Мои пачки монет',
+  'packs.note': 'Впиши пачки из L2 Store: цена в рублях и сколько монет даёт — получим честный курс.',
+  'packs.add': '+ пачка', 'packs.name': 'Название', 'packs.price': 'Цена, ₽', 'packs.coins': 'Монет',
+  'packs.rate': '{r} ₽/монета', 'packs.best': 'выгоднее всех',
+  'packs.use': 'Считать по пачке', 'packs.useManual': 'Свой курс',
+  'packs.need': 'Добавь хотя бы одну пачку или укажи свой курс.',
+  'calc.h2': '🧮 Сколько стоит предмет',
+  'calc.item': 'Предмет', 'calc.itemPh': 'напр. Эпик-оружие',
+  'calc.coins': 'Стоит монет в Store',
+  'calc.manualRate': 'Свой курс ₽/монета (опц.)',
+  'calc.adena': 'Цена на рынке (адена, опц.)',
+  'calc.farm': 'Мой профит в час (адена, опц.)',
+  'calc.hourVal': 'Цена моего часа (₽, опц.)',
+  'calc.needHourVal': 'Укажи «цену моего часа» — и я сравню деньгами: адена-вариант против монет.',
+  'calc.enter': 'Впиши стоимость предмета в монетах.',
+  'calc.needRate': 'Выбери пачку или укажи свой курс ₽/монету.',
+  'calc.rub': '<b>{coins}</b> монет ≈ <b class="neg">{rub} ₽</b> <span class="muted">(курс {rate} ₽/монета · {src})</span>',
+  'calc.srcPack': 'пачка «{name}»', 'calc.srcManual': 'свой курс',
+  'calc.hours': 'На рынке: <b>{adena}</b> адены ≈ <b>{hours} ч</b> фарма при {farm}/час',
+  'calc.verdictMarket': 'Вывод: <b class="pos">выгоднее нафармить/купить за адену</b> — твой час стоит {hv} ₽, предмет через адену ≈ {mr} ₽ вместо {rub} ₽.',
+  'calc.verdictCoins': 'Вывод: <b class="pos">монеты дешевле</b>, чем платить своим временем (адена-вариант ≈ {mr} ₽ при твоей цене часа {hv} ₽).',
+  'calc.verdictEven': 'Вывод: примерно паритет — {mr} ₽ временем против {rub} ₽ монетами.',
+  'foot.text': 'Всё считается локально в твоём браузере. Курс зависит от твоих пачек — впиши реальные цены из L2 Store.',
+},
+en: {
+  'hdr.back': 'To the farm tracker',
+  'packs.h2': '🪙 My coin packs',
+  'packs.note': 'Enter your L2 Store packs: price in your currency and coins given — we get the honest rate.',
+  'packs.add': '+ pack', 'packs.name': 'Name', 'packs.price': 'Price', 'packs.coins': 'Coins',
+  'packs.rate': '{r}/coin', 'packs.best': 'best value',
+  'packs.use': 'Calculate using pack', 'packs.useManual': 'Custom rate',
+  'packs.need': 'Add at least one pack or set a custom rate.',
+  'calc.h2': '🧮 What the item really costs',
+  'calc.item': 'Item', 'calc.itemPh': 'e.g. Epic weapon',
+  'calc.coins': 'Costs (Store coins)',
+  'calc.manualRate': 'Custom rate per coin (opt.)',
+  'calc.adena': 'Market price (adena, opt.)',
+  'calc.farm': 'My profit per hour (adena, opt.)',
+  'calc.hourVal': 'Value of my hour (opt.)',
+  'calc.needHourVal': 'Set the "value of my hour" and I\'ll compare in money: the adena option vs coins.',
+  'calc.enter': 'Enter the item\'s cost in coins.',
+  'calc.needRate': 'Pick a pack or set a custom rate per coin.',
+  'calc.rub': '<b>{coins}</b> coins ≈ <b class="neg">{rub}</b> <span class="muted">(rate {rate}/coin · {src})</span>',
+  'calc.srcPack': 'pack "{name}"', 'calc.srcManual': 'custom rate',
+  'calc.hours': 'On the market: <b>{adena}</b> adena ≈ <b>{hours} h</b> of farming at {farm}/hour',
+  'calc.verdictMarket': 'Verdict: <b class="pos">farming/buying for adena is better</b> — your hour is worth {hv}, the item via adena ≈ {mr} instead of {rub}.',
+  'calc.verdictCoins': 'Verdict: <b class="pos">coins are cheaper</b> than paying with your time (adena option ≈ {mr} at your hourly value of {hv}).',
+  'calc.verdictEven': 'Verdict: roughly parity — {mr} of your time vs {rub} in coins.',
+  'foot.text': 'Everything is computed locally in your browser. The rate depends on your packs — enter real L2 Store prices.',
+}
+};
+function t(key, vars){
+  const d = I18N[lang] || I18N.ru;
+  let s = (key in d) ? d[key] : I18N.ru[key];
+  if(s == null) s = key;
+  if(vars) for(const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round(n*100)/100).toLocaleString(LOCALE, {maximumFractionDigits: 2});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function applyI18nStatic(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+}
+function setLang(v){
+  lang = v; LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US';
+  save(); applyI18nStatic();
+  renderPacks(); calc();
+}
+
+/* ---------- пачки ---------- */
+function addPackRow(name = '', price = '', coins = ''){
+  const row = document.createElement('div'); row.className = 'pk-row item-row';
+  row.innerHTML =
+    `<input type="text" class="pk-name" placeholder="${esc(t('packs.name'))}" value="${esc(name)}">
+     <input type="number" class="pk-price" placeholder="${esc(t('packs.price'))}" min="0" step="any" value="${price}">
+     <input type="number" class="pk-coins" placeholder="${esc(t('packs.coins'))}" min="1" step="any" value="${coins}">
+     <span class="rate"></span>
+     <button type="button" class="it-del pk-del">✕</button>`;
+  $('#packsBox').appendChild(row);
+  recalcPackRow(row);
+}
+function collectPacks(){
+  const rows = [...document.querySelectorAll('#packsBox .pk-row')];
+  const out = [];
+  rows.forEach((r, i) => {
+    const name = r.querySelector('.pk-name').value.trim() || (t('packs.name') + ' ' + (i+1));
+    const price = +r.querySelector('.pk-price').value || 0;
+    const coins = +r.querySelector('.pk-coins').value || 0;
+    const id = r.dataset.aid || uid();
+    r.dataset.aid = id;
+    if(price > 0 && coins > 0) out.push({ id, name, price, coins, rate: price/coins });
+  });
+  return out;
+}
+function recalcPackRow(row){
+  const price = +row.querySelector('.pk-price').value || 0;
+  const coins = +row.querySelector('.pk-coins').value || 0;
+  row.querySelector('.rate').textContent =
+    (price > 0 && coins > 0) ? t('packs.rate', { r: fmt(price/coins) }) : '';
+  renderPacks();
+}
+$('#packsBox').addEventListener('input', e => {
+  if(e.target.matches('.pk-price,.pk-coins')) recalcPackRow(e.target.closest('.pk-row'));
+  else if(e.target.matches('.pk-name')) collectPacks();
+});
+$('#packsBox').addEventListener('click', e => {
+  if(e.target.classList.contains('pk-del')){ e.target.closest('.pk-row').remove(); renderPacks(); }
+});
+$('#btnAddPack').addEventListener('click', () => addPackRow());
+
+function renderPacks(){
+  const packs = collectPacks();
+  db.packs = packs;
+  const bestRate = packs.length ? Math.min(...packs.map(p => p.rate)) : null;
+  document.querySelectorAll('#packsBox .pk-row').forEach(r => {
+    const id = r.dataset.aid;
+    const p = packs.find(x => x.id === id);
+    r.classList.toggle('best', !!(p && bestRate != null && p.rate === bestRate));
+  });
+  const sel = $('#packSel');
+  const prev = db.sel;
+  sel.innerHTML = packs.map(p =>
+    `<option value="${esc(p.id)}">${esc(p.name)} — ${fmt(p.price)} / ${fmt(p.coins)}</option>`).join('') +
+    `<option value="__manual">${esc(t('packs.useManual'))}</option>`;
+  if(packs.some(p => p.id === prev)) sel.value = prev;
+  else if(packs.length && bestRate != null){
+    const best = packs.find(p => p.rate === bestRate);
+    sel.value = best.id;
+  } else sel.value = '__manual';
+  db.sel = sel.value;
+  save();
+  calc();
+}
+$('#packSel').addEventListener('change', () => { db.sel = $('#packSel').value; save(); calc(); });
+
+/* ---------- калькулятор ---------- */
+['#cItem','#cCoins','#cRate','#cAdena','#cFarm','#cHourVal'].forEach(s =>
+  $(s).addEventListener('input', () => { collectCalc(); calc(); }));
+function collectCalc(){
+  db.calc = {
+    item: $('#cItem').value.trim(),
+    coins: +$('#cCoins').value || 0,
+    rate: $('#cRate').value,
+    adena: +$('#cAdena').value || 0,
+    farm: +$('#cFarm').value || 0,
+    hourVal: +$('#cHourVal').value || 0
+  };
+  save();
+  return db.calc;
+}
+function calc(){
+  const c = collectCalc();
+  const box = $('#calcOut');
+  if(c.coins <= 0){ box.innerHTML = `<div class="empty">${esc(t('calc.enter'))}</div>`; return; }
+  const packs = db.packs;
+  let rate = null, src = '';
+  if($('#packSel').value !== '__manual'){
+    const p = packs.find(x => x.id === $('#packSel').value);
+    if(p){ rate = p.rate; src = t('calc.srcPack', { name: esc(p.name) }); }
+  }
+  if(rate == null){
+    const manual = +$('#cRate').value || 0;
+    if(manual > 0){ rate = manual; src = t('calc.srcManual'); }
+  }
+  if(rate == null || rate <= 0){ box.innerHTML = `<div class="empty">${esc(t('calc.needRate'))}</div>`; return; }
+  const rub = c.coins * rate;
+  let html = t('calc.rub', { coins: fmt(c.coins), rub: fmt(rub), rate: fmt(rate), src });
+  if(c.adena > 0 && c.farm > 0){
+    const hours = c.adena/c.farm;
+    html += '<div style="margin-top:8px">' + t('calc.hours', { adena: fmt(c.adena), hours: fmtH(hours), farm: fmt(c.farm) }) + '</div>';
+    if(c.hourVal > 0){
+      const marketRub = hours*c.hourVal;
+      let verdict;
+      if(marketRub < rub*0.97) verdict = t('calc.verdictMarket', { hv: fmt(c.hourVal), mr: fmt(marketRub), rub: fmt(rub) });
+      else if(marketRub > rub*1.03) verdict = t('calc.verdictCoins', { hv: fmt(c.hourVal), mr: fmt(marketRub) });
+      else verdict = t('calc.verdictEven', { mr: fmt(marketRub), rub: fmt(rub) });
+      html += '<div style="margin-top:8px">' + verdict + '</div>';
+    } else {
+      html += '<div class="muted" style="margin-top:6px">' + esc(t('calc.needHourVal')) + '</div>';
+    }
+  }
+  box.innerHTML = `<div class="calc-ok">${html}</div>`;
+}
+const fmtH = n => (Math.round(n*10)/10).toLocaleString(LOCALE, {maximumFractionDigits: 1});
+
+/* ---------- init ---------- */
+db.packs.forEach(p => addPackRow(p.name, p.price, p.coins));
+if(!db.packs.length) addPackRow();
+$('#cItem').value = db.calc.item || '';
+$('#cCoins').value = db.calc.coins || '';
+if(db.calc.rate) $('#cRate').value = db.calc.rate;
+$('#cAdena').value = db.calc.adena || '';
+$('#cFarm').value = db.calc.farm || '';
+$('#cHourVal').value = db.calc.hourVal || '';
+$('#langSel').value = lang;
+applyI18nStatic();
+renderPacks();
+</script>
+</body>
+</html>

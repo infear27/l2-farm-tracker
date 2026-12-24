@@ -2,7 +2,7 @@
 
 Офлайн-инструмент учёта фарма и экономики для **Lineage 2** — подходит для любой версии: Essence, Classic и других. Один HTML-файл, ноль зависимостей, никаких серверов. Работает прямо в браузере — [скачай `index.html`](index.html) и открой его, этого достаточно.
 
-> **English:** fully offline, single-file farm & economy tracker for Lineage 2 (Essence, Classic, etc.). Open `index.html` in any browser — no install, no server, and no interaction with the game client, so it's 100% ToS-safe. All data stays in your browser (localStorage); use the «Экспорт JSON» button for backups. UI is in Russian.
+> **English:** fully offline, single-file farm & economy tracker for Lineage 2 (Essence, Classic, etc.). Open `index.html` in any browser — no install, no server, and no interaction with the game client, so it's 100% ToS-safe. All data stays in your browser (localStorage); use the «Экспорт JSON» button for backups. RU/EN interface. A companion page, [L2 Store Calc](store/), converts Store coins into real money and compares buying vs farming.
 
 > **Легально и безопасно:** приложение никак не взаимодействует с игровым клиентом — ничего не читает, не автоматизирует и не подключается к игре. Это просто личный блокнот учёта в твоём браузере, поэтому оно не нарушает правила игры.
 
@@ -20,6 +20,8 @@
 - 💰 Трекер цен аукциона: динамика, Δ%, мини-графики по каждому предмету
 - 🔗 Калькулятор связок «купить → продать»: профит и ROI с учётом налога рынка
 - 💎 Капитал (net worth): адена + склад с автоподстановкой цен, график роста богатства
+- 🎁 Гача-математика ящиков: ожидаемая ценность, сколько ящиков до цели, «ящики vs рынок»
+- ⚖️ Раздел пати-фарма: котёл после налога, доли — кто кому сколько должен
 
 **Планирование**
 - 🏦 Копилки с прогрессом и ETA по твоему среднему профиту
@@ -45,6 +47,10 @@
 ### Синхронизация между устройствами
 
 Учёт на каждом устройстве ведётся отдельно (localStorage привязан к браузеру). Схема: на каждом устройстве ведёшь свои сессии → периодически экспортируешь JSON → объединяешь на основном устройстве через «Импорт JSON».
+
+## Ещё инструменты
+
+- [💳 L2 Store Calc](store/) — конвертер монет L2 Store: монеты → рубли → адена, «купить или нафармить?»
 
 ## Скриншот
 
