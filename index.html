@@ -29,6 +29,9 @@
   button.primary:hover{background:var(--gold2);color:#1a1508}
   button.danger:hover{border-color:var(--red);color:var(--red)}
   header select{width:auto}
+  a.hbtn-link{display:inline-block;background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 14px;text-decoration:none;font:inherit}
+  a.hbtn-link:hover{border-color:var(--gold);color:var(--gold2)}
   nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
   nav button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none}
   nav button.active{color:var(--gold2);border-bottom-color:var(--gold)}
@@ -96,6 +99,7 @@
       <option value="ru">Русский</option>
       <option value="en">English</option>
     </select>
+    <a class="hbtn-link" href="store/" data-i18n-title="hdr.storeCalcTitle" title="Конвертер монет L2 Store: монеты → рубли → адена">💳 <span data-i18n="hdr.storeCalc">Store Calc</span></a>
     <button id="btnExportJson" data-i18n="hdr.exportJson">Экспорт JSON</button>
     <button id="btnImportJson" data-i18n="hdr.importJson">Импорт JSON</button>
     <button id="btnExportCsv" data-i18n="hdr.exportCsv">Экспорт CSV</button>
@@ -490,6 +494,7 @@ ru: {
   'h1': '⚔️ L2 · Пульт фармера',
   'hdr.exportJson': 'Экспорт JSON', 'hdr.importJson': 'Импорт JSON',
   'hdr.exportCsv': 'Экспорт CSV', 'hdr.resetAll': 'Сбросить всё',
+  'hdr.storeCalc': '💳 Store Calc', 'hdr.storeCalcTitle': 'Конвертер монет L2 Store: монеты → рубли → адена',
   'nav.dash': 'Дашборд', 'nav.sessions': 'Сессии', 'nav.dailies': 'Дейлики',
   'nav.calc': 'Калькуляторы', 'nav.prices': 'Цены', 'nav.combos': 'Связки',
   'nav.capital': 'Капитал', 'nav.bosses': 'Боссы',
@@ -719,6 +724,7 @@ en: {
   'h1': '⚔️ L2 · Farm Tracker',
   'hdr.exportJson': 'Export JSON', 'hdr.importJson': 'Import JSON',
   'hdr.exportCsv': 'Export CSV', 'hdr.resetAll': 'Reset all',
+  'hdr.storeCalc': '💳 Store Calc', 'hdr.storeCalcTitle': 'L2 Store coins converter: coins → money → adena',
   'nav.dash': 'Dashboard', 'nav.sessions': 'Sessions', 'nav.dailies': 'Dailies',
   'nav.calc': 'Calculators', 'nav.prices': 'Prices', 'nav.combos': 'Flips',
   'nav.capital': 'Net worth', 'nav.bosses': 'Bosses',
