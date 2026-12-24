@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 Farm Tracker — Пульт фармера</title>
+<meta name="description" content="Offline farm & economy tracker for Lineage 2 (Essence, Classic). One HTML file, all data stays in your browser. Офлайн-учёт фарма и экономики L2 — данные только в твоём браузере.">
+<meta property="og:title" content="L2 Farm Tracker — Пульт фармера">
+<meta property="og:description" content="Offline single-file farm & economy tracker for Lineage 2. One HTML file, zero servers, 100% ToS-safe.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101218'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23d9a94f'%3E%E2%9A%94%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#101218; --panel:#191c24; --panel2:#20242e; --border:#2b303c;
+    --gold:#d9a94f; --gold2:#f0cf8a; --text:#e3e5ea; --muted:#9aa0ad;
+    --green:#7ec27a; --red:#e06c6c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 22px;border-bottom:1px solid var(--border);background:var(--panel)}
+  h1{font-size:20px;margin:0;color:var(--gold2);letter-spacing:.4px}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+  button:hover{border-color:var(--gold);color:var(--gold2)}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#1a1508;font-weight:600}
+  button.primary:hover{background:var(--gold2);color:#1a1508}
+  button.danger:hover{border-color:var(--red);color:var(--red)}
+  header select{width:auto}
+  nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+  nav button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none}
+  nav button.active{color:var(--gold2);border-bottom-color:var(--gold)}
+  main{max-width:1180px;margin:0 auto;padding:20px 22px 60px}
+  section{display:none} section.active{display:block}
+  .grid{display:grid;gap:14px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+  .card .lbl{color:var(--muted);font-size:13px}
+  .card .val{font-size:24px;font-weight:700;color:var(--gold2);margin-top:4px}
+  .card .val.pos{color:var(--green)} .card .val.neg{color:var(--red)}
+  .card .sub{font-size:12px;color:var(--muted)}
+  h2{font-size:16px;color:var(--gold2);margin:26px 0 12px}
+  h3{font-size:15px;color:var(--gold2)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  tbody tr:hover{background:var(--panel2)}
+  td.num,th.num{text-align:right}
+  .pos{color:var(--green);font-weight:600}
+  .neg{color:var(--red);font-weight:600}
+  .muted{color:var(--muted)}
+  form .frow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:130px}
+  input,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--gold)}
+  .item-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .item-row .it-sum{min-width:110px;text-align:right;color:var(--gold2);font-size:14px}
+  .it-del{padding:6px 10px}
+  .empty{color:var(--muted);text-align:center;padding:28px}
+  .daily-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .daily-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+  .daily-row.done span{text-decoration:line-through;color:var(--muted)}
+  .daily-row .grow{flex:1}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);
+    border:1px solid var(--gold);color:var(--gold2);padding:10px 22px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+  .toast.show{opacity:1}
+  footer{max-width:1180px;margin:0 auto;padding:0 22px 30px;color:var(--muted);font-size:12px}
+  .actions-cell button{padding:4px 8px;margin-right:4px}
+  .fbadge{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--gold2);cursor:help}
+  code{background:var(--panel2);padding:1px 6px;border-radius:5px;color:var(--gold2)}
+  .calc-out{margin-top:12px}
+  .calc-ok{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+  #prList tr{cursor:pointer}
+  #prList tr.sel, #prList tr.sel:hover{background:var(--panel2);box-shadow:inset 3px 0 0 var(--gold)}
+  .boss-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+    padding:12px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .st-open{color:var(--gold2);font-weight:700}
+  .st-exp{color:var(--red)}
+  .banner{background:#2a2415;border:1px solid var(--gold);border-radius:10px;
+    padding:10px 14px;margin-bottom:14px;color:var(--gold2);font-size:13px}
+  .bar{height:8px;background:var(--panel2);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gold)}
+  .goal-row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="h1">⚔️ L2 · Пульт фармера</h1>
+  <div class="hbtns">
+    <select id="langSel" aria-label="Language">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <button id="btnExportJson" data-i18n="hdr.exportJson">Экспорт JSON</button>
+    <button id="btnImportJson" data-i18n="hdr.importJson">Импорт JSON</button>
+    <button id="btnExportCsv" data-i18n="hdr.exportCsv">Экспорт CSV</button>
+    <button id="btnReset" class="danger" data-i18n="hdr.resetAll">Сбросить всё</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="dash" class="active" data-i18n="nav.dash">Дашборд</button>
+  <button data-tab="sessions" data-i18n="nav.sessions">Сессии</button>
+  <button data-tab="dailies" data-i18n="nav.dailies">Дейлики</button>
+  <button data-tab="calc" data-i18n="nav.calc">Калькуляторы</button>
+  <button data-tab="prices" data-i18n="nav.prices">Цены</button>
+  <button data-tab="combos" data-i18n="nav.combos">Связки</button>
+  <button data-tab="capital" data-i18n="nav.capital">Капитал</button>
+  <button data-tab="bosses" data-i18n="nav.bosses">Боссы</button>
+</nav>
+
+<main>
+  <!-- ======== DASHBOARD ======== -->
+  <section id="tab-dash" class="active">
+    <div id="welcomeBox" class="panel" style="margin-bottom:14px" hidden>
+      <b style="color:var(--gold2)" data-i18n="welcome.title">👋 Добро пожаловать в Пульт фармера!</b>
+      <div class="muted" style="font-size:13px;margin:6px 0 10px" data-i18n="welcome.text">Это офлайн-учёт твоего фарма и экономики. Начни с быстрого ввода на вкладке «Сессии» — или загрузи демо-данные, чтобы сразу увидеть, как всё выглядит.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnDemo" class="primary" data-i18n="welcome.demo">✨ Загрузить демо-данные</button>
+        <button id="btnWelcomeHide" data-i18n="welcome.hide">Скрыть</button>
+      </div>
+    </div>
+    <div id="backupBanner" class="banner" hidden></div>
+    <div class="grid cards">
+      <div class="card"><div class="lbl" data-i18n="dash.netProfit">Чистая прибыль (всего)</div><div class="val" id="cProfit">0</div><div class="sub" data-i18n="dash.netProfitSub">адена + дроп − расходы</div></div>
+      <div class="card"><div class="lbl" data-i18n="dash.avgProfit">Средний профит</div><div class="val" id="cAvg">—</div><div class="sub" data-i18n="dash.avgSub">в час, по всем сессиям</div></div>
+      <div class="card"><div class="lbl" data-i18n="dash.today">Сегодня нафармлено</div><div class="val" id="cToday">0</div>
+        <div class="bar" style="margin-top:8px"><i id="quotaBar" style="width:0%"></i></div>
+        <div class="sub" style="margin-top:6px"><span data-i18n="dash.quota">норма:</span> <input type="number" id="quotaIn" min="0" step="any" placeholder="0"
+          style="width:110px;display:inline-block;padding:2px 6px"> · <span id="quotaPct">—</span></div>
+      </div>
+      <div class="card"><div class="lbl" data-i18n="dash.total">Всего нафармлено</div><div class="val" id="cHours">0</div><div class="sub"><span data-i18n="dash.totalSub">часов · сессий:</span> <span id="cCount">0</span></div></div>
+      <div class="card"><div class="lbl" data-i18n="dash.bestSpot">Лучший спот</div><div class="val" id="cBest" style="font-size:18px">—</div><div class="sub" id="cBestSub">по прибыли в час</div></div>
+    </div>
+    <h2 data-i18n="dash.h2Daily">Прибыль по дням (последние 30 дней с данными)</h2>
+    <div class="panel" id="chartBox"></div>
+    <h2 data-i18n="dash.h2Spots">Сравнение спотов</h2>
+    <div class="panel" id="spotsBox"></div>
+    <div id="charsBox"></div>
+    <h2 data-i18n="dash.h2Eff">Эффективность</h2>
+    <div class="panel">
+      <div id="effSum" style="margin-bottom:10px"></div>
+      <div class="muted" style="font-size:12px;margin-bottom:6px" data-i18n="dash.h2ByWeekday">Прибыль по дням недели (за всё время)</div>
+      <div id="effChart"></div>
+    </div>
+  </section>
+
+  <!-- ======== SESSIONS ======== -->
+  <section id="tab-sessions">
+    <h2 data-i18n="sess.h2Quick">⚡ Быстрый ввод</h2>
+    <div class="panel">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="quickInput" data-i18n-ph="quick.placeholder" placeholder="Напр.: 60 Гнездо 5.2кк -180к 350x" style="flex:1;min-width:240px">
+        <button id="btnQuick" class="primary" data-i18n="quick.btn">Быстро +</button>
+        <button id="btnRepeat" data-i18n="quick.repeat" data-i18n-title="quick.repeatTitle" title="Скопировать прошлую сессию в форму">↩ Повторить прошлую</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:8px" data-i18n="quick.hint">
+        Формат: минуты — число или <code>90мин</code>/<code>2ч</code> · слова — спот ·
+        <code>5.2кк</code>/<code>5.2м</code>/<code>5.2млн</code> — доход · <code>180к</code> — тысячи ·
+        <code>-180к</code> — расход · <code>350x</code> — убито мобов. Пример: <code>60 Ферма 3.5кк -150к 420x</code>.
+      </div>
+    </div>
+    <h2 data-i18n="sess.h2New">Новая сессия фарма (подробно)</h2>
+    <form id="sessionForm" class="panel">
+      <div class="frow">
+        <label class="f"><span data-i18n="f.date">Дата</span><input type="date" id="fDate" required></label>
+        <label class="f"><span data-i18n="f.char">Персонаж</span><input type="text" id="fChar" data-i18n-ph="f.nick" placeholder="Ник" list="dlChars"></label>
+        <label class="f"><span data-i18n="f.spot">Локация / спот</span><input type="text" id="fSpot" data-i18n-ph="f.spotPh" placeholder="Куда ходил(а) фармить" list="dlSpots"></label>
+        <label class="f"><span data-i18n="f.min">Минут</span><input type="number" id="fMinutes" min="1" step="1" value="60"></label>
+        <label class="f"><span data-i18n="f.kills">Мобов убито</span><input type="number" id="fKills" min="0" step="1" data-i18n-ph="f.opt" placeholder="опц."></label>
+      </div>
+      <div class="frow">
+        <label class="f"><span data-i18n="f.adena">Адена за сессию</span><input type="number" id="fAdena" min="0" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="f.expenses">Расходы (банки, соулы, ТП…)</span><input type="number" id="fExpenses" min="0" step="any" placeholder="0"></label>
+      </div>
+      <div class="frow" style="flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;color:var(--muted)" data-i18n="f.itemsLbl">Дроп (предметы с оценкой стоимости)</span>
+          <button type="button" id="btnAddItem" data-i18n="f.addItem">+ предмет</button>
+        </div>
+        <div id="itemsBox"></div>
+        <div style="text-align:right;font-size:13px"><span data-i18n="dropsTotal">Дроп всего:</span> <b id="itemsTotal" class="pos">0</b></div>
+      </div>
+      <div class="frow">
+        <label class="f" style="flex:3"><span data-i18n="f.note">Заметка</span><input type="text" id="fNotes" data-i18n-ph="f.opt" placeholder="необязательно"></label>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" id="fSubmit" class="primary" data-i18n="f.submit">Добавить сессию</button>
+        <button type="button" id="fCancel" hidden data-i18n="common.cancel">Отмена</button>
+      </div>
+    </form>
+    <h2 data-i18n="sess.h2History">История сессий</h2>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th data-i18n="th.date">Дата</th><th data-i18n="th.char">Персонаж</th><th data-i18n="th.spot">Локация</th>
+          <th class="num" data-i18n="th.min">Мин</th><th class="num" data-i18n="th.kills">Мобы</th>
+          <th class="num" data-i18n="th.income">Доход</th><th class="num" data-i18n="th.expense">Расход</th>
+          <th class="num" data-i18n="th.profit">Прибыль</th><th class="num" data-i18n="th.profitH">Приб./час</th><th></th>
+        </tr></thead>
+        <tbody id="sessTbody"></tbody>
+        <tfoot id="sessTfoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======== DAILIES ======== -->
+  <section id="tab-dailies">
+    <h2 data-i18n="dl.h2">Ежедневный чек-лист</h2>
+    <div class="panel">
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <input type="text" id="dlName" data-i18n-ph="dl.placeholder" placeholder="Новое дело, напр. «Ежедневные данжи»" style="flex:1;min-width:220px">
+        <button id="btnAddDaily" class="primary" data-i18n="common.add">Добавить</button>
+        <button id="btnTplDaily" data-i18n="dl.template">Шаблон</button>
+      </div>
+      <div class="muted" id="dlProgress" style="margin-bottom:8px"></div>
+      <div id="dlToday"></div>
+      <div class="muted" style="margin-top:14px;font-size:12px" data-i18n="dl.resetNote">Галочки сбрасываются каждый новый день — список сам вернётся в исходное состояние.</div>
+    </div>
+  </section>
+
+  <!-- ======== CALCULATORS ======== -->
+  <section id="tab-calc">
+    <h2 data-i18n="goals.h2">🏦 Копилки</h2>
+    <div class="panel">
+      <div class="frow" style="align-items:flex-end">
+        <label class="f" style="flex:2"><span data-i18n="goals.name">Что копим</span><input type="text" id="goalName" data-i18n-ph="goals.namePh" placeholder="напр. «Эпик-сет»"></label>
+        <label class="f"><span data-i18n="goals.target">Цель (адена)</span><input type="number" id="goalTarget" min="1" step="any" placeholder="500000000"></label>
+        <label class="f"><span data-i18n="goals.have">Уже есть</span><input type="number" id="goalHave" min="0" step="any" placeholder="0"></label>
+        <button type="button" id="btnAddGoal" class="primary" data-i18n="goals.create">Создать копилку</button>
+      </div>
+      <div id="goalsList"></div>
+      <div class="muted" style="margin-top:10px;font-size:12px" data-i18n="goals.note">Вноси суммы по мере фарма — прогресс и ETA считаются по твоему среднему профиту в час.</div>
+    </div>
+
+    <h2 data-i18n="g.h2">🎯 Цель накопления (разовый расчёт)</h2>
+    <div class="panel">
+      <div class="frow">
+        <label class="f"><span data-i18n="goals.target">Цель (адена)</span><input type="number" id="gTarget" min="0" step="any" placeholder="напр. 500000000"></label>
+        <label class="f"><span data-i18n="g.have">Уже накоплено</span><input type="number" id="gHave" min="0" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="g.rate">Профит в час</span><input type="number" id="gRate" min="0" step="any" data-i18n-ph="g.ratePh" placeholder="подставится из трекера"></label>
+        <label class="f"><span data-i18n="g.daily">Часов фарма в день</span><input type="number" id="gDaily" min="0" step="any" value="3"></label>
+      </div>
+      <div id="gOut" class="calc-out"></div>
+    </div>
+
+    <h2 data-i18n="craft.h2">⚒️ Крафт vs покупка</h2>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:12px;color:var(--muted)" data-i18n="craft.res">Ресурсы для крафта</span>
+        <button type="button" id="btnAddCraft" data-i18n="craft.addRes">+ ресурс</button>
+      </div>
+      <div id="craftBox"></div>
+      <div style="text-align:right;font-size:13px;margin-bottom:12px"><span data-i18n="craft.total">Материалы всего:</span> <b id="craftTotal" class="neg">0</b></div>
+      <div class="frow">
+        <label class="f"><span data-i18n="craft.market">Цена предмета на аукционе</span><input type="number" id="cMarket" min="0" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="craft.chance">Шанс крафта, %</span><input type="number" id="cChance" min="1" max="100" step="any" value="100"></label>
+      </div>
+      <div id="cOut" class="calc-out"></div>
+    </div>
+
+    <h2 data-i18n="ench.h2">🔨 Заточка: матожидание затрат</h2>
+    <div class="panel">
+      <div class="frow">
+        <label class="f"><span data-i18n="ench.mode">Тип шанса</span>
+          <select id="eMode">
+            <option value="fixed" data-i18n="ench.fixed">Фиксированный</option>
+            <option value="formula" data-i18n="ench.formula">Падает с уровнем (динамический)</option>
+            <option value="table" data-i18n="ench.table">Свой список шансов</option>
+          </select>
+        </label>
+        <label class="f" id="wFixed"><span data-i18n="ench.chance">Шанс успеха, %</span><input type="number" id="eChance" min="1" max="100" step="any" data-i18n-ph="ench.e66" placeholder="напр. 66"></label>
+      </div>
+      <div class="frow" id="wFormula" hidden>
+        <label class="f"><span data-i18n="ench.start">Шанс на +1, %</span><input type="number" id="eStart" min="1" max="100" step="any" value="100"></label>
+        <label class="f"><span data-i18n="ench.decay">Падение за ступень, п.п.</span><input type="number" id="eDecay" min="0" max="100" step="any" value="10"></label>
+        <label class="f"><span data-i18n="ench.floor">Мин. шанс, %</span><input type="number" id="eFloor" min="0" max="100" step="any" value="10"></label>
+        <div class="muted" style="font-size:12px;flex:1;align-self:flex-end;padding-bottom:6px" data-i18n="ench.formulaHint">Пример: 100% на +1, падение 10 → попытки дают 100, 90, 80… «+1» = попытка с текущего уровня заточки.</div>
+      </div>
+      <div class="frow" id="wTable" hidden>
+        <label class="f" style="flex:3"><span data-i18n="ench.list">Шансы по ступеням</span><input id="eTable" placeholder="0:100, 1:90, 2-5:80, 6+:60"></label>
+        <div class="muted" style="font-size:12px;flex:1;align-self:flex-end;padding-bottom:6px" data-i18n="ench.listHint">Форматы: <code>5:80</code> — с +5 на +6 · <code>2-5:80</code> — диапазон · <code>6+:60</code> — от +6 и дальше.</div>
+      </div>
+      <div class="frow">
+        <label class="f"><span data-i18n="ench.from">Текущая заточка</span><input type="number" id="eFrom" min="0" step="1" value="0"></label>
+        <label class="f"><span data-i18n="ench.to">Целевая</span><input type="number" id="eTo" min="1" step="1" data-i18n-ph="ench.e30" placeholder="напр. 30"></label>
+        <label class="f"><span data-i18n="ench.cost">Цена за 1 попытку</span><input type="number" id="eCost" min="0" step="any" data-i18n-ph="ench.costPh" placeholder="свиток и т.п."></label>
+        <label class="f"><span data-i18n="ench.onFail">Что происходит при фейле</span>
+          <select id="eModel">
+            <option value="stay" data-i18n="ench.stay">Заточка остаётся</option>
+            <option value="drop" data-i18n="ench.drop">Падает на −1 (не ниже старта)</option>
+            <option value="reset" data-i18n="ench.reset">Сброс на стартовую</option>
+          </select>
+        </label>
+      </div>
+      <div id="eOut" class="calc-out"></div>
+      <div id="eDetail" class="calc-out"></div>
+    </div>
+
+    <h2 data-i18n="elog.h2">📋 Лог заточки (реальная статистика)</h2>
+    <div class="panel">
+      <form id="enchForm">
+        <div class="frow">
+          <label class="f"><span data-i18n="f.date">Дата</span><input type="date" id="enDate" required></label>
+          <label class="f" style="flex:2"><span data-i18n="elog.item">Предмет</span><input type="text" id="enItem" data-i18n-ph="elog.itemPh" placeholder="напр. Секира вечерняя"></label>
+          <label class="f"><span data-i18n="elog.was">Было</span><input type="number" id="enFrom" min="0" step="1" value="0"></label>
+          <label class="f"><span data-i18n="elog.became">Стало</span><input type="number" id="enTo" min="0" step="1" value="0"></label>
+        </div>
+        <div class="frow">
+          <label class="f"><span data-i18n="elog.result">Результат</span>
+            <select id="enRes"><option value="ok" data-i18n="elog.ok">✓ успех</option><option value="fail" data-i18n="elog.fail">✕ фейл</option></select>
+          </label>
+          <label class="f" style="flex:2"><span data-i18n="elog.spent">Потрачено (адена-эквивалент)</span><input type="number" id="enCost" min="0" step="any" placeholder="0"></label>
+          <div style="display:flex;align-items:flex-end"><button type="submit" class="primary" data-i18n="elog.add">Добавить запись</button></div>
+        </div>
+      </form>
+      <div id="enchStats" style="margin:12px 0 4px;font-size:14px"></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th data-i18n="f.date">Дата</th><th data-i18n="elog.item">Предмет</th>
+            <th class="num" data-i18n="elog.wasBecame">Было → Стало</th><th data-i18n="elog.resCol">Рез.</th>
+            <th class="num" data-i18n="elog.spentCol">Потрачено</th><th></th></tr></thead>
+          <tbody id="enchTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PRICES ======== -->
+  <section id="tab-prices">
+    <h2 data-i18n="pr.h2">💰 Трекер цен аукциона</h2>
+    <div class="panel">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <input id="prName" data-i18n-ph="pr.namePh" placeholder="Название предмета, напр. «Скролл заточки S»" style="flex:1;min-width:220px">
+        <button id="btnAddPriceItem" class="primary" data-i18n="pr.track">Следить за ценой</button>
+      </div>
+      <div id="prList"></div>
+      <div id="prDetail"></div>
+      <div class="muted" style="margin-top:14px;font-size:12px" data-i18n="pr.note">Записывай цену после каждой торговой сессии — увидишь динамику и поймёшь, когда выгоднее продавать.</div>
+    </div>
+  </section>
+
+  <!-- ======== COMBOS ======== -->
+  <section id="tab-combos">
+    <h2 data-i18n="combo.h2">🔗 Перепродажа: считаем связку покупка → продажа</h2>
+    <div class="panel">
+      <div class="frow">
+        <label class="f" style="flex:2"><span data-i18n="combo.name">Название связки</span><input type="text" id="cbName" data-i18n-ph="combo.namePh" placeholder="напр. «Свитки: закупка → рынок»"></label>
+        <label class="f"><span data-i18n="combo.tax">Налог рынка, %</span><input type="number" id="cbFee" min="0" max="100" step="any" value="5"></label>
+      </div>
+      <div class="frow" style="align-items:flex-start">
+        <div style="flex:1;min-width:260px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:12px;color:var(--muted)" data-i18n="combo.buy">Покупаем</span>
+            <button type="button" id="btnAddBuy" data-i18n="combo.addEntry">+ позиция</button>
+          </div>
+          <div id="buysBox"></div>
+          <div style="font-size:13px;margin-top:6px"><span data-i18n="combo.invested">Вложено:</span> <b id="buysTotal" class="neg">0</b></div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:12px;color:var(--muted)" data-i18n="combo.sell">Продаём</span>
+            <button type="button" id="btnAddSell" data-i18n="combo.addEntry">+ позиция</button>
+          </div>
+          <div id="sellsBox"></div>
+          <div style="font-size:13px;margin-top:6px"><span data-i18n="combo.revenue">Выручка после налога:</span> <b id="sellsTotal" class="pos">0</b></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <button id="btnSaveCombo" class="primary" data-i18n="combo.save">Сохранить связку</button>
+        <span id="cbOut" style="font-size:15px"></span>
+      </div>
+    </div>
+    <h2 data-i18n="combo.h2Saved">Сохранённые связки (сортировка по ROI)</h2>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th data-i18n="combo.thName">Связка</th><th class="num" data-i18n="combo.date">Дата</th>
+          <th class="num" data-i18n="combo.invested">Вложено</th><th class="num" data-i18n="combo.revenueCol">Выручка</th>
+          <th class="num" data-i18n="th.profit">Прибыль</th><th class="num">ROI</th><th></th></tr></thead>
+        <tbody id="comboTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======== CAPITAL ======== -->
+  <section id="tab-capital">
+    <h2 data-i18n="cap.h2">💎 Капитал: адена + склад</h2>
+    <div class="panel">
+      <div class="frow">
+        <label class="f"><span data-i18n="cap.adena">Адена на руках/складе</span><input type="number" id="waAdena" min="0" step="any" placeholder="0"></label>
+        <label class="f"><span data-i18n="cap.other">Стоимость прочего (опц.)</span><input type="number" id="waOther" min="0" step="any" placeholder="0"></label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--muted)" data-i18n="cap.assetsNote">Имущество — цена подставится из вкладки «Цены», можно переопределить вручную</span>
+        <button type="button" id="btnAddAsset" data-i18n="f.addItem">+ предмет</button>
+      </div>
+      <div id="assetsBox"></div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <button id="btnFixWorth" class="primary" data-i18n="cap.fix">📸 Зафиксировать сейчас</button>
+        <span id="waOut" style="font-size:15px"></span>
+      </div>
+      <div id="worthChart" style="margin-top:14px"></div>
+      <div id="worthList" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- ======== BOSSES ======== -->
+  <section id="tab-bosses">
+    <h2 data-i18n="boss.h2">🐉 Таймеры рейд-боссов</h2>
+    <div class="panel">
+      <form id="bossForm">
+        <div class="frow">
+          <label class="f" style="flex:2"><span data-i18n="boss.name">Имя босса</span><input type="text" id="bossName" data-i18n-ph="boss.namePh" placeholder="Напр.: РБ у кратера"></label>
+          <label class="f"><span data-i18n="boss.from">Окно от, ч</span><input type="number" id="bossMin" min="0" step="any" value="8"></label>
+          <label class="f"><span data-i18n="boss.to">до, ч</span><input type="number" id="bossMax" min="0" step="any" value="12"></label>
+        </div>
+        <div class="frow">
+          <label class="f"><span data-i18n="boss.killedAt">Убит (дата и время)</span><input type="datetime-local" id="bossKilled"></label>
+          <label class="f" style="flex:2"><span data-i18n="f.note">Заметка</span><input type="text" id="bossNote" data-i18n-ph="boss.notePh" placeholder="локация, кто пикетит…"></label>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" id="bossSubmit" class="primary" data-i18n="boss.add">Добавить босса</button>
+          <button type="button" id="bossCancel" hidden data-i18n="common.cancel">Отмена</button>
+        </div>
+      </form>
+      <div id="bossList" style="margin-top:16px"></div>
+    </div>
+
+    <h2 data-i18n="cd.h2">⏱ Личные кулдауны (реусы данжей и активностей)</h2>
+    <div class="panel">
+      <form id="cdForm" class="frow" style="align-items:flex-end">
+        <label class="f" style="flex:2"><span data-i18n="boss.name">Название</span><input type="text" id="cdName" data-i18n-ph="cd.namePh" placeholder="напр. Данж на …"></label>
+        <label class="f"><span data-i18n="cd.hours">Перезарядка, ч</span><input type="number" id="cdHours" min="0.5" step="any" value="22"></label>
+        <button type="submit" class="primary" data-i18n="common.add">Добавить</button>
+      </form>
+      <div id="cdList" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<footer data-i18n="foot.text">Данные хранятся только в этом браузере (localStorage). Периодически делайте «Экспорт JSON» — это ваша резервная копия. Очистка данных сайта в браузере удалит историю.</footer>
+<div id="toast" class="toast"></div>
+<datalist id="dlSpots"></datalist>
+<datalist id="dlChars"></datalist>
+<datalist id="dlItems"></datalist>
+
+<script>
+'use strict';
+
+/* ================= i18n ================= */
+const I18N = {
+ru: {
+  'app.title': 'L2 Farm Tracker — Пульт фармера',
+  'h1': '⚔️ L2 · Пульт фармера',
+  'hdr.exportJson': 'Экспорт JSON', 'hdr.importJson': 'Импорт JSON',
+  'hdr.exportCsv': 'Экспорт CSV', 'hdr.resetAll': 'Сбросить всё',
+  'nav.dash': 'Дашборд', 'nav.sessions': 'Сессии', 'nav.dailies': 'Дейлики',
+  'nav.calc': 'Калькуляторы', 'nav.prices': 'Цены', 'nav.combos': 'Связки',
+  'nav.capital': 'Капитал', 'nav.bosses': 'Боссы',
+  'banner.never': '🛡 Ты ещё ни разу не выгружал данные — нажми «Экспорт JSON» и сохрани файл. Или кинь его сюда на еженедельный разбор.',
+  'banner.old': '🛡 Последний экспорт был {days} дн. назад — пора нажать «Экспорт JSON» для бэкапа.',
+  'dash.netProfit': 'Чистая прибыль (всего)', 'dash.netProfitSub': 'адена + дроп − расходы',
+  'dash.avgProfit': 'Средний профит', 'dash.avgSub': 'в час, по всем сессиям',
+  'dash.today': 'Сегодня нафармлено', 'dash.quota': 'норма:',
+  'dash.noQuota': 'норма не задана', 'dash.quotaPct': '{p}% нормы',
+  'dash.total': 'Всего нафармлено', 'dash.totalSub': 'часов · сессий:',
+  'dash.bestSpot': 'Лучший спот', 'dash.bestSub': 'по прибыли в час', 'dash.bestVal': '{v} адены/час',
+  'dash.h2Daily': 'Прибыль по дням (последние 30 дней с данными)',
+  'chart.empty': 'Нет данных — добавьте первую сессию на вкладке «Сессии».',
+  'dash.h2Spots': 'Сравнение спотов', 'spots.empty': 'Пока нет сессий.',
+  'th.spot': 'Локация', 'th.hours': 'Часы', 'th.sessions': 'Сессий',
+  'th.profit': 'Прибыль', 'th.profitH': 'Приб./час', 'th.char': 'Персонаж',
+  'dash.h2Chars': 'Статистика по персонажам',
+  'dash.h2Eff': 'Эффективность',
+  'eff.hint': 'Заполняй поле «Мобов убито» в сессиях — посчитаю скорость фарма и покажу срезы.',
+  'eff.speed': 'Средняя скорость фарма: <b class="pos">{kh}</b> мобов/час · всего убито: <b>{killed}</b> (учтено сессий: {n})',
+  'dash.h2ByWeekday': 'Прибыль по дням недели (за всё время)',
+  'chart.noData': 'Нет данных.',
+  'weekdays': 'Пн,Вт,Ср,Чт,Пт,Сб,Вс',
+  'sess.h2Quick': '⚡ Быстрый ввод',
+  'quick.placeholder': 'Напр.: 60 Гнездо 5.2кк -180к 350x',
+  'quick.btn': 'Быстро +', 'quick.repeat': '↩ Повторить прошлую',
+  'quick.repeatTitle': 'Скопировать прошлую сессию в форму',
+  'quick.hint': 'Формат: минуты — число или <code>90мин</code>/<code>2ч</code> · слова — спот · <code>5.2кк</code>/<code>5.2м</code>/<code>5.2млн</code> — доход · <code>180к</code> — тысячи · <code>-180к</code> — расход · <code>350x</code> — убито мобов. Пример: <code>60 Ферма 3.5кк -150к 420x</code>.',
+  'quick.bad': 'Не понял строку — пример: 60 Спот 5.2кк -180к 350x',
+  'quick.added': 'Добавлено: прибыль {p} · {m} мин{spot}',
+  'quick.noPrev': 'Нет прошлых сессий',
+  'quick.repeatDone': 'Спот и дроп взяты из прошлой сессии — суммы обнулил, введи новые',
+  'sess.h2New': 'Новая сессия фарма (подробно)',
+  'f.date': 'Дата', 'f.char': 'Персонаж', 'f.nick': 'Ник',
+  'f.spot': 'Локация / спот', 'f.spotPh': 'Куда ходил(а) фармить',
+  'f.min': 'Минут', 'f.kills': 'Мобов убито', 'f.opt': 'опц.',
+  'f.adena': 'Адена за сессию', 'f.expenses': 'Расходы (банки, соулы, ТП…)',
+  'f.itemsLbl': 'Дроп (предметы с оценкой стоимости)', 'f.addItem': '+ предмет',
+  'it.name': 'Предмет', 'it.qty': 'Кол-во', 'it.price': 'Цена за шт',
+  'dropsTotal': 'Дроп всего:', 'f.note': 'Заметка', 'f.submit': 'Добавить сессию',
+  'common.cancel': 'Отмена', 'common.add': 'Добавить', 'common.saveChanges': 'Сохранить изменения',
+  'common.deleted': 'Удалено', 'common.saved': 'Сохранено',
+  'sess.specify': 'Укажите локацию или персонажа',
+  'sess.saved': 'Изменения сохранены', 'sess.added': 'Сессия добавлена',
+  'sess.delConfirm': 'Удалить сессию от {date}?',
+  'sess.h2History': 'История сессий',
+  'th.date': 'Дата', 'th.min': 'Мин', 'th.kills': 'Мобы',
+  'th.income': 'Доход', 'th.expense': 'Расход', 'th.drops': 'Дроп (адена)',
+  'sess.emptyTable': 'Пока пусто — заполните форму выше.',
+  'sess.totalRow': 'Итого: {n} сессий',
+  'dl.h2': 'Ежедневный чек-лист',
+  'dl.placeholder': 'Новое дело, напр. «Ежедневные данжи»',
+  'dl.template': 'Шаблон',
+  'dl.progress': 'Выполнено {n} из {total}',
+  'dl.empty': 'Список пуст. Добавьте дела вручную или возьмите шаблон.',
+  'dl.resetNote': 'Галочки сбрасываются каждый новый день — список сам вернётся в исходное состояние.',
+  'dl.enterName': 'Введите название', 'dl.templateAdded': 'Шаблон добавлен',
+  'dl.tpl1': 'Ежедневные данжи', 'dl.tpl2': 'Рейд-боссы',
+  'dl.tpl3': 'Ежедневные квесты', 'dl.tpl4': 'Проверить аукцион и почту',
+  'goals.h2': '🏦 Копилки',
+  'goals.name': 'Что копим', 'goals.namePh': 'напр. «Эпик-сет»',
+  'goals.target': 'Цель (адена)', 'goals.have': 'Уже есть',
+  'goals.create': 'Создать копилку',
+  'goals.empty': 'Копилок нет. Создай первую выше: что копим и сколько.',
+  'goals.deposit': '+ внести', 'goals.amountPh': 'сумма',
+  'goals.note': 'Вноси суммы по мере фарма — прогресс и ETA считаются по твоему среднему профиту в час.',
+  'goals.nameTargetReq': 'Название и цель обязательны',
+  'goals.created': 'Копилка создана', 'goals.enterAmount': 'Введите сумму',
+  'goals.deposited': 'Внесено {v} — цель закрыта на {p}%',
+  'goals.delConfirm': 'Удалить копилку «{name}»?',
+  'goals.eta': ' · ещё ≈{h} ч фарма',
+  'g.h2': '🎯 Цель накопления (разовый расчёт)',
+  'g.have': 'Уже накоплено', 'g.rate': 'Профит в час',
+  'g.ratePh': 'подставится из трекера', 'g.daily': 'Часов фарма в день',
+  'g.enter': 'Введите цель — и посчитаю, сколько фарма до неё.',
+  'g.reached': 'Цель уже достигнута 🎉 Остаток: {v}',
+  'g.needRate': 'Укажите профит в час (подсказка — на дашборде).',
+  'g.result': 'Осталось накопить <b>{need}</b> → это <b>{hours}</b> ч фарма{extra}',
+  'g.extra': ' ≈ <b>{days}</b> дн. по {daily} ч/день · ориентировочно к {date}',
+  'craft.h2': '⚒️ Крафт vs покупка',
+  'craft.res': 'Ресурсы для крафта', 'craft.addRes': '+ ресурс', 'it.res': 'Ресурс',
+  'craft.total': 'Материалы всего:', 'craft.market': 'Цена предмета на аукционе',
+  'craft.chance': 'Шанс крафта, %',
+  'craft.addFirst': 'Добавь ресурсы и их цены.',
+  'craft.matsCost': 'Себестоимость материалов: <b class="neg">{v}</b>',
+  'craft.expCost': ' · при шансе {p}% ожидаемая себестоимость: <b class="neg">{v}</b> <span class="muted">(если при неудаче материалы сгорают)</span>',
+  'craft.marketPrice': '<div style="margin-top:8px">Цена на аукционе: <b class="pos">{market}</b> → {verdict}</div>',
+  'craft.craftBetter': '<b class="pos">крафт выгоднее на {diff} (+{pct}%)</b>',
+  'craft.buyBetter': '<b class="neg">выгоднее купить готовое (крафт дороже на {diff} ({pct}%))</b>',
+  'craft.enterMarket': '<div class="muted" style="margin-top:8px">Введи цену предмета на аукционе — сравню.</div>',
+  'ench.h2': '🔨 Заточка: матожидание затрат',
+  'ench.mode': 'Тип шанса',
+  'ench.fixed': 'Фиксированный', 'ench.formula': 'Падает с уровнем (динамический)', 'ench.table': 'Свой список шансов',
+  'ench.chance': 'Шанс успеха, %', 'ench.e66': 'напр. 66',
+  'ench.start': 'Шанс на +1, %', 'ench.decay': 'Падение за ступень, п.п.', 'ench.floor': 'Мин. шанс, %',
+  'ench.formulaHint': 'Пример: 100% на +1, падение 10 → попытки дают 100, 90, 80… «+1» = попытка с текущего уровня заточки.',
+  'ench.list': 'Шансы по ступеням',
+  'ench.listHint': 'Форматы: <code>5:80</code> — с +5 на +6 · <code>2-5:80</code> — диапазон · <code>6+:60</code> — от +6 и дальше.',
+  'ench.from': 'Текущая заточка', 'ench.to': 'Целевая', 'ench.e30': 'напр. 30',
+  'ench.cost': 'Цена за 1 попытку', 'ench.costPh': 'свиток и т.п.',
+  'ench.onFail': 'Что происходит при фейле',
+  'ench.stay': 'Заточка остаётся', 'ench.drop': 'Падает на −1 (не ниже старта)', 'ench.reset': 'Сброс на стартовую',
+  'ench.higher': 'Целевая заточка должна быть выше текущей.',
+  'ench.stuck': 'Шанс на ступень +{lv} равен нулю — заточка застрянет. Подними минимальный шанс или дополни список.',
+  'ench.descFixed': 'фикс. {p}%', 'ench.descFormula': 'динамический: +1 → {start}%, дальше −{decay} п.п. за ступень, мин. {floor}%',
+  'ench.descTable': 'свой список шансов',
+  'ench.failStay': 'заточка остаётся на месте', 'ench.failDrop': 'падает на −1 (не ниже старта)', 'ench.failReset': 'сброс на стартовую',
+  'ench.result': '<div class="calc-ok">С +{from} до +{to} · {chance} · фейл: {model}<br>Матожидание: <b>{att}</b> попыток · <b class="neg">{money}</b> адены<br>{sim}</div>',
+  'ench.sim': '<span class="muted">Симуляция {n} прогонов: медиана <b>{med}</b> ({medc}) · 75% случаев до <b>{p75}</b> ({p75c}) · 90% до <b>{p90}</b> ({p90c})</span>',
+  'ench.simSkipped': '<span class="muted">Цепочка слишком дорогая для симуляции — показано только точное матожидание.</span>',
+  'ench.detailNote': 'Разбивка по ступеням — в среднем на прогон. Свиток расходуется на каждую попытку.',
+  'ench.colLevel': 'Ступень', 'ench.colChance': 'Шанс', 'ench.colAttempts': 'Попыток', 'ench.colCost': 'Стоимость',
+  'elog.h2': '📋 Лог заточки (реальная статистика)',
+  'elog.item': 'Предмет', 'elog.itemPh': 'напр. Секира вечерняя',
+  'elog.was': 'Было', 'elog.became': 'Стало', 'elog.wasBecame': 'Было → Стало',
+  'elog.result': 'Результат', 'elog.ok': '✓ успех', 'elog.fail': '✕ фейл',
+  'elog.resCol': 'Рез.', 'elog.spent': 'Потрачено (адена-эквивалент)', 'elog.spentCol': 'Потрачено',
+  'elog.add': 'Добавить запись', 'elog.entryAdded': 'Запись добавлена', 'elog.enterItem': 'Укажите предмет',
+  'elog.empty': '<span class="muted">Лог пуст — записывай каждую попытку, соберёшь свою реальную статистику удачи.</span>',
+  'elog.stats': 'Попыток: <b>{total}</b> · успешных: <b class="pos">{ok}</b> ({pct}%) · потрачено: <b class="neg">{spent}</b>',
+  'elog.perSuccess': ' · в среднем за успех: <b>{v}</b>', 'elog.perPlus': ' · за +1 ступень: <b>{v}</b>',
+  'elog.cmpHint': ' <span class="muted">— сравни с матожиданием из калькулятора выше</span>',
+  'elog.emptyTable': 'Пока пусто.',
+  'pr.h2': '💰 Трекер цен аукциона',
+  'pr.namePh': 'Название предмета, напр. «Скролл заточки S»',
+  'pr.track': 'Следить за ценой',
+  'pr.empty': 'Нет предметов. Добавьте первый выше.',
+  'pr.item': 'Предмет', 'pr.current': 'Текущая', 'pr.prev': 'Пред.', 'pr.updated': 'Обновлено',
+  'pr.note': 'Записывай цену после каждой торговой сессии — увидишь динамику и поймёшь, когда выгоднее продавать.',
+  'pr.added': 'Предмет добавлен', 'pr.enterName': 'Введите название предмета',
+  'pr.newPricePh': 'Новая цена', 'pr.record': '+ записать цену', 'pr.delItem': 'Удалить предмет',
+  'pr.need2': 'Нужно минимум 2 записи для графика.',
+  'pr.deltaPrev': 'Δ к пред.', 'pr.noEntries': 'Нет записей.',
+  'pr.recorded': 'Цена записана', 'pr.enterPrice': 'Введите цену',
+  'pr.delConfirm': 'Удалить предмет «{name}» со всей историей?',
+  'combo.h2': '🔗 Перепродажа: считаем связку покупка → продажа',
+  'combo.name': 'Название связки', 'combo.namePh': 'напр. «Свитки: закупка → рынок»',
+  'combo.tax': 'Налог рынка, %', 'combo.buy': 'Покупаем', 'combo.sell': 'Продаём',
+  'combo.addEntry': '+ позиция', 'combo.invested': 'Вложено:',
+  'combo.revenue': 'Выручка после налога:', 'combo.revenueCol': 'Выручка',
+  'combo.save': 'Сохранить связку',
+  'combo.hint': '<span class="muted">Заполните позиции — посчитаю профит и ROI.</span>',
+  'combo.result': 'Профит: <b class="{cls}">{p}</b> · ROI: <b class="{cls}">{roi}%</b>',
+  'combo.needOne': 'Заполните хотя бы одну позицию',
+  'combo.saved': 'Связка сохранена', 'combo.untitled': 'Без названия',
+  'combo.thName': 'Связка', 'combo.date': 'Дата',
+  'combo.h2Saved': 'Сохранённые связки (сортировка по ROI)',
+  'combo.empty': 'Пока пусто. Считайте связки выше и сохраняйте удачные.',
+  'combo.delConfirm': 'Удалить связку?',
+  'cap.h2': '💎 Капитал: адена + склад',
+  'cap.adena': 'Адена на руках/складе', 'cap.other': 'Стоимость прочего (опц.)',
+  'cap.assetsNote': 'Имущество — цена подставится из вкладки «Цены», можно переопределить вручную',
+  'cap.fix': '📸 Зафиксировать сейчас',
+  'cap.result': 'Капитал: <b class="pos">{total}</b>{adena}',
+  'cap.resultAdena': ' · из них адена {v}',
+  'cap.hint': '<span class="muted">Заполни адену и имущество — посчитаю капитал.</span>',
+  'cap.fixSaved': 'Зафиксировано: {v}', 'cap.zero': 'Капитал нулевой — сначала заполни',
+  'cap.when': 'Когда', 'cap.worthCol': 'Капитал',
+  'cap.histHint': 'Фиксируй капитал раз в несколько дней — появится график роста богатства.',
+  'boss.h2': '🐉 Таймеры рейд-боссов',
+  'boss.name': 'Имя босса', 'boss.namePh': 'Напр.: РБ у кратера',
+  'boss.from': 'Окно от, ч', 'boss.to': 'до, ч',
+  'boss.killedAt': 'Убит (дата и время)', 'boss.notePh': 'локация, кто пикетит…',
+  'boss.add': 'Добавить босса', 'boss.enterName': 'Введите имя босса',
+  'boss.noKill': 'убит не отмечен',
+  'boss.opensIn': 'откроется через {d} · {t}',
+  'boss.open': 'ОКНО ОТКРЫТО · закроется через {d}',
+  'boss.expired': 'окно истекло {d} назад — отметь новый респ',
+  'boss.lastKilled': 'последний «убит»: {t}',
+  'boss.killNow': '✓ Убит сейчас',
+  'boss.empty': 'Список пуст. Добавь босса: имя + окно респауна в часах, после убийства жми «✓ Убит сейчас».',
+  'boss.markedNow': 'Отмечено: убит сейчас',
+  'boss.delConfirm': 'Удалить босса «{name}» из списка?',
+  'boss.edit': 'Редактировать', 'boss.del': 'Удалить',
+  'cd.h2': '⏱ Личные кулдауны (реусы данжей и активностей)',
+  'cd.namePh': 'напр. Данж на …', 'cd.hours': 'Перезарядка, ч',
+  'cd.empty': 'Пусто. Добавь активности с реусом — и не будешь пропускать окна.',
+  'cd.neverRun': 'ещё не проходилось', 'cd.available': '✓ доступно',
+  'cd.againIn': 'снова через {d} · {t}',
+  'cd.clearNow': '✓ Прошёл сейчас', 'cd.markedNow': 'Отмечено: прошёл сейчас',
+  'cd.delConfirm': 'Удалить «{name}»?',
+  'cd.added': 'Добавлено',
+  'foot.text': 'Данные хранятся только в этом браузере (localStorage). Периодически делайте «Экспорт JSON» — это ваша резервная копия. Очистка данных сайта в браузере удалит историю.',
+  'exp.jsonSaved': 'Бэкап сохранён', 'exp.csvSaved': 'CSV сохранён', 'exp.csvNone': 'Нет данных для экспорта',
+  'imp.confirm': 'Заменить текущие данные импортируемыми?',
+  'imp.badFile': 'Не удалось прочитать файл: ожидается JSON, экспортированный из этого приложения.',
+  'imp.done': 'Импортировано',
+  'reset.confirm1': 'Удалить ВСЕ данные (сессии, цены, связки, капитал, заточки, боссы, дейлики)? Восстановить можно только из экспортированного JSON.',
+  'reset.confirm2': 'Точно? Последнее предупреждение.', 'reset.done': 'Данные очищены',
+  'welcome.title': '👋 Добро пожаловать в Пульт фармера!',
+  'welcome.text': 'Это офлайн-учёт твоего фарма и экономики. Начни с быстрого ввода на вкладке «Сессии» — или загрузи демо-данные, чтобы сразу увидеть, как всё выглядит.',
+  'welcome.demo': '✨ Загрузить демо-данные', 'welcome.hide': 'Скрыть',
+  'welcome.demoLoaded': 'Демо-данные загружены — покликай по вкладкам!',
+  'demo.spot1': 'Гнездо', 'demo.spot2': 'Ферма', 'demo.spot3': 'Катакомбы',
+  'demo.item': 'Скролл заточки', 'demo.goal': 'Эпик-сет',
+  'demo.boss': 'РБ у кратера', 'demo.cd': 'Ежедневный данж',
+  'sess.editTitle': 'Редактировать', 'sess.delTitle': 'Удалить', 'common.del': 'Удалить',
+},
+en: {
+  'app.title': 'L2 Farm Tracker',
+  'h1': '⚔️ L2 · Farm Tracker',
+  'hdr.exportJson': 'Export JSON', 'hdr.importJson': 'Import JSON',
+  'hdr.exportCsv': 'Export CSV', 'hdr.resetAll': 'Reset all',
+  'nav.dash': 'Dashboard', 'nav.sessions': 'Sessions', 'nav.dailies': 'Dailies',
+  'nav.calc': 'Calculators', 'nav.prices': 'Prices', 'nav.combos': 'Flips',
+  'nav.capital': 'Net worth', 'nav.bosses': 'Bosses',
+  'banner.never': '🛡 You have never exported your data — click "Export JSON" and keep the file safe.',
+  'banner.old': '🛡 Last export was {days} days ago — time to click "Export JSON" for a backup.',
+  'dash.netProfit': 'Net profit (all time)', 'dash.netProfitSub': 'adena + drops − expenses',
+  'dash.avgProfit': 'Average profit', 'dash.avgSub': 'per hour, all sessions',
+  'dash.today': 'Farmed today', 'dash.quota': 'quota:',
+  'dash.noQuota': 'no quota set', 'dash.quotaPct': '{p}% of quota',
+  'dash.total': 'Total farmed', 'dash.totalSub': 'hours · sessions:',
+  'dash.bestSpot': 'Best spot', 'dash.bestSub': 'by profit per hour', 'dash.bestVal': '{v} adena/hour',
+  'dash.h2Daily': 'Daily profit (last 30 days with data)',
+  'chart.empty': 'No data yet — add your first session on the "Sessions" tab.',
+  'dash.h2Spots': 'Spot comparison', 'spots.empty': 'No sessions yet.',
+  'th.spot': 'Spot', 'th.hours': 'Hours', 'th.sessions': 'Sessions',
+  'th.profit': 'Profit', 'th.profitH': 'Profit/h', 'th.char': 'Character',
+  'dash.h2Chars': 'Per-character stats',
+  'dash.h2Eff': 'Efficiency',
+  'eff.hint': 'Fill in the "Mobs killed" field in sessions and I\'ll show farming speed and breakdowns.',
+  'eff.speed': 'Average farming speed: <b class="pos">{kh}</b> mobs/hour · total killed: <b>{killed}</b> (sessions counted: {n})',
+  'dash.h2ByWeekday': 'Profit by weekday (all time)',
+  'chart.noData': 'No data.',
+  'weekdays': 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
+  'sess.h2Quick': '⚡ Quick entry',
+  'quick.placeholder': 'e.g.: 60 Nest 5.2m -180k 350x',
+  'quick.btn': 'Quick +', 'quick.repeat': '↩ Repeat last',
+  'quick.repeatTitle': 'Copy the last session into the form',
+  'quick.hint': 'Format: minutes — a number or <code>90min</code>/<code>2h</code> · words — spot · <code>5.2m</code>/<code>5.2kk</code> — income · <code>180k</code> — thousands · <code>-180k</code> — expense · <code>350x</code> — mobs killed. Example: <code>60 Farm 3.5m -150k 420x</code>.',
+  'quick.bad': 'Couldn\'t parse the line — example: 60 Spot 5.2m -180k 350x',
+  'quick.added': 'Added: profit {p} · {m} min{spot}',
+  'quick.noPrev': 'No previous sessions',
+  'quick.repeatDone': 'Spot and drops copied from your last session — amounts reset, enter new ones',
+  'sess.h2New': 'New farming session (detailed)',
+  'f.date': 'Date', 'f.char': 'Character', 'f.nick': 'Nick',
+  'f.spot': 'Location / spot', 'f.spotPh': 'Where you farmed',
+  'f.min': 'Minutes', 'f.kills': 'Mobs killed', 'f.opt': 'opt.',
+  'f.adena': 'Adena earned', 'f.expenses': 'Expenses (pots, souls, TP…)',
+  'f.itemsLbl': 'Drops (items with estimated value)', 'f.addItem': '+ item',
+  'it.name': 'Item', 'it.qty': 'Qty', 'it.price': 'Unit price',
+  'dropsTotal': 'Drops total:', 'f.note': 'Note', 'f.submit': 'Add session',
+  'common.cancel': 'Cancel', 'common.add': 'Add', 'common.saveChanges': 'Save changes',
+  'common.deleted': 'Deleted', 'common.saved': 'Saved',
+  'sess.specify': 'Enter a spot or a character',
+  'sess.saved': 'Changes saved', 'sess.added': 'Session added',
+  'sess.delConfirm': 'Delete the session from {date}?',
+  'sess.h2History': 'Session history',
+  'th.date': 'Date', 'th.min': 'Min', 'th.kills': 'Kills',
+  'th.income': 'Income', 'th.expense': 'Expense', 'th.drops': 'Drops (adena)',
+  'sess.emptyTable': 'Empty for now — fill the form above.',
+  'sess.totalRow': 'Total: {n} sessions',
+  'dl.h2': 'Daily checklist',
+  'dl.placeholder': 'New task, e.g. "Daily dungeons"',
+  'dl.template': 'Template',
+  'dl.progress': 'Done {n} of {total}',
+  'dl.empty': 'The list is empty. Add tasks manually or use the template.',
+  'dl.resetNote': 'Checkboxes reset every new day — the list restores itself.',
+  'dl.enterName': 'Enter a name', 'dl.templateAdded': 'Template added',
+  'dl.tpl1': 'Daily dungeons', 'dl.tpl2': 'Raid bosses',
+  'dl.tpl3': 'Daily quests', 'dl.tpl4': 'Check market & mail',
+  'goals.h2': '🏦 Savings goals',
+  'goals.name': 'What you\'re saving for', 'goals.namePh': 'e.g. "Epic set"',
+  'goals.target': 'Goal (adena)', 'goals.have': 'Already have',
+  'goals.create': 'Create goal',
+  'goals.empty': 'No goals yet. Create the first one above: what you\'re saving and how much.',
+  'goals.deposit': '+ deposit', 'goals.amountPh': 'amount',
+  'goals.note': 'Deposit as you farm — progress and ETA use your average profit per hour.',
+  'goals.nameTargetReq': 'Name and goal are required',
+  'goals.created': 'Goal created', 'goals.enterAmount': 'Enter an amount',
+  'goals.deposited': 'Deposited {v} — goal is {p}% funded',
+  'goals.delConfirm': 'Delete the goal "{name}"?',
+  'goals.eta': ' · ≈{h} h of farming left',
+  'g.h2': '🎯 Savings target (one-off estimate)',
+  'g.have': 'Already saved', 'g.rate': 'Profit per hour',
+  'g.ratePh': 'auto-filled from tracker', 'g.daily': 'Farming hours per day',
+  'g.enter': 'Enter a target and I\'ll estimate the farming time.',
+  'g.reached': 'Goal already reached 🎉 Surplus: {v}',
+  'g.needRate': 'Set your profit per hour (hint — see the dashboard).',
+  'g.result': 'Still to save <b>{need}</b> → that\'s <b>{hours}</b> h of farming{extra}',
+  'g.extra': ' ≈ <b>{days}</b> days at {daily} h/day · roughly by {date}',
+  'craft.h2': '⚒️ Craft vs buy',
+  'craft.res': 'Crafting resources', 'craft.addRes': '+ resource', 'it.res': 'Resource',
+  'craft.total': 'Materials total:', 'craft.market': 'Market price of the item',
+  'craft.chance': 'Craft success chance, %',
+  'craft.addFirst': 'Add resources and their prices.',
+  'craft.matsCost': 'Material cost: <b class="neg">{v}</b>',
+  'craft.expCost': ' · at {p}% chance the expected cost is <b class="neg">{v}</b> <span class="muted">(if materials burn on failure)</span>',
+  'craft.marketPrice': '<div style="margin-top:8px">Market price: <b class="pos">{market}</b> → {verdict}</div>',
+  'craft.craftBetter': '<b class="pos">crafting is better by {diff} (+{pct}%)</b>',
+  'craft.buyBetter': '<b class="neg">buying ready-made is better (crafting costs {diff} ({pct}%) more)</b>',
+  'craft.enterMarket': '<div class="muted" style="margin-top:8px">Enter the market price and I\'ll compare.</div>',
+  'ench.h2': '🔨 Enchanting: expected cost',
+  'ench.mode': 'Chance type',
+  'ench.fixed': 'Fixed', 'ench.formula': 'Decreases with level (dynamic)', 'ench.table': 'Custom chance list',
+  'ench.chance': 'Success chance, %', 'ench.e66': 'e.g. 66',
+  'ench.start': 'Chance at +1, %', 'ench.decay': 'Drop per level, pp', 'ench.floor': 'Min chance, %',
+  'ench.formulaHint': 'Example: 100% at +1, drop 10 → attempts give 100, 90, 80… "+1" means an attempt from the current enchant level.',
+  'ench.list': 'Chances per level',
+  'ench.listHint': 'Formats: <code>5:80</code> — from +5 to +6 · <code>2-5:80</code> — range · <code>6+:60</code> — from +6 on.',
+  'ench.from': 'Current enchant', 'ench.to': 'Target', 'ench.e30': 'e.g. 30',
+  'ench.cost': 'Cost per attempt', 'ench.costPh': 'scroll etc.',
+  'ench.onFail': 'On failure',
+  'ench.stay': 'Enchant stays', 'ench.drop': 'Drops by −1 (not below start)', 'ench.reset': 'Reset to start',
+  'ench.higher': 'Target enchant must be higher than the current one.',
+  'ench.stuck': 'The chance at +{lv} is zero — enchanting would stall. Raise the minimum chance or extend the list.',
+  'ench.descFixed': 'fixed {p}%', 'ench.descFormula': 'dynamic: +1 → {start}%, then −{decay} pp per level, min {floor}%',
+  'ench.descTable': 'custom chance list',
+  'ench.failStay': 'enchant stays', 'ench.failDrop': 'drops by −1 (not below start)', 'ench.failReset': 'reset to start',
+  'ench.result': '<div class="calc-ok">From +{from} to +{to} · {chance} · failure: {model}<br>Expected: <b>{att}</b> attempts · <b class="neg">{money}</b> adena<br>{sim}</div>',
+  'ench.sim': '<span class="muted">Simulation of {n} runs: median <b>{med}</b> ({medc}) · 75% of cases under <b>{p75}</b> ({p75c}) · 90% under <b>{p90}</b> ({p90c})</span>',
+  'ench.simSkipped': '<span class="muted">This chain is too expensive to simulate — showing the exact expectation only.</span>',
+  'ench.detailNote': 'Per-level breakdown — average per run. A scroll is spent on every attempt.',
+  'ench.colLevel': 'Level', 'ench.colChance': 'Chance', 'ench.colAttempts': 'Attempts', 'ench.colCost': 'Cost',
+  'elog.h2': '📋 Enchant log (your real stats)',
+  'elog.item': 'Item', 'elog.itemPh': 'e.g. Evening Axe',
+  'elog.was': 'Was', 'elog.became': 'Became', 'elog.wasBecame': 'Was → Became',
+  'elog.result': 'Result', 'elog.ok': '✓ success', 'elog.fail': '✕ fail',
+  'elog.resCol': 'Res.', 'elog.spent': 'Spent (adena equivalent)', 'elog.spentCol': 'Spent',
+  'elog.add': 'Add entry', 'elog.entryAdded': 'Entry added', 'elog.enterItem': 'Enter the item',
+  'elog.empty': '<span class="muted">Log is empty — record every attempt to build your real luck stats.</span>',
+  'elog.stats': 'Attempts: <b>{total}</b> · successful: <b class="pos">{ok}</b> ({pct}%) · spent: <b class="neg">{spent}</b>',
+  'elog.perSuccess': ' · average per success: <b>{v}</b>', 'elog.perPlus': ' · per +1 level: <b>{v}</b>',
+  'elog.cmpHint': ' <span class="muted">— compare with the expectation from the calculator above</span>',
+  'elog.emptyTable': 'Nothing yet.',
+  'pr.h2': '💰 Market price tracker',
+  'pr.namePh': 'Item name, e.g. "S-grade enchant scroll"',
+  'pr.track': 'Track price',
+  'pr.empty': 'No items yet. Add the first one above.',
+  'pr.item': 'Item', 'pr.current': 'Current', 'pr.prev': 'Prev.', 'pr.updated': 'Updated',
+  'pr.note': 'Record the price after each trading session — you\'ll see the trend and know when selling pays best.',
+  'pr.added': 'Item added', 'pr.enterName': 'Enter the item name',
+  'pr.newPricePh': 'New price', 'pr.record': '+ record price', 'pr.delItem': 'Delete item',
+  'pr.need2': 'At least 2 entries are needed for a chart.',
+  'pr.deltaPrev': 'Δ vs prev', 'pr.noEntries': 'No entries.',
+  'pr.recorded': 'Price recorded', 'pr.enterPrice': 'Enter a price',
+  'pr.delConfirm': 'Delete the item "{name}" with all its history?',
+  'combo.h2': '🔗 Flipping: buy → sell combo',
+  'combo.name': 'Combo name', 'combo.namePh': 'e.g. "Scrolls: bulk buy → market"',
+  'combo.tax': 'Market tax, %', 'combo.buy': 'Buy', 'combo.sell': 'Sell',
+  'combo.addEntry': '+ entry', 'combo.invested': 'Invested:',
+  'combo.revenue': 'Revenue after tax:', 'combo.revenueCol': 'Revenue',
+  'combo.save': 'Save combo',
+  'combo.hint': '<span class="muted">Fill in the entries and I\'ll compute profit and ROI.</span>',
+  'combo.result': 'Profit: <b class="{cls}">{p}</b> · ROI: <b class="{cls}">{roi}%</b>',
+  'combo.needOne': 'Fill in at least one entry',
+  'combo.saved': 'Combo saved', 'combo.untitled': 'Untitled',
+  'combo.thName': 'Combo', 'combo.date': 'Date',
+  'combo.h2Saved': 'Saved combos (sorted by ROI)',
+  'combo.empty': 'Empty for now. Calculate combos above and save the good ones.',
+  'combo.delConfirm': 'Delete this combo?',
+  'cap.h2': '💎 Net worth: adena + warehouse',
+  'cap.adena': 'Adena on hand / warehouse', 'cap.other': 'Other valuables (opt.)',
+  'cap.assetsNote': 'Assets — prices auto-fill from the "Prices" tab, override manually if needed',
+  'cap.fix': '📸 Snapshot now',
+  'cap.result': 'Net worth: <b class="pos">{total}</b>{adena}',
+  'cap.resultAdena': ' · adena {v}',
+  'cap.hint': '<span class="muted">Enter adena and assets — I\'ll compute the net worth.</span>',
+  'cap.fixSaved': 'Snapshot saved: {v}', 'cap.zero': 'Net worth is zero — fill it in first',
+  'cap.when': 'When', 'cap.worthCol': 'Net worth',
+  'cap.histHint': 'Snapshot your net worth every few days and a growth chart will appear.',
+  'boss.h2': '🐉 Raid boss timers',
+  'boss.name': 'Boss name', 'boss.namePh': 'e.g. crater RB',
+  'boss.from': 'Window from, h', 'boss.to': 'to, h',
+  'boss.killedAt': 'Killed (date & time)', 'boss.notePh': 'location, who\'s watching…',
+  'boss.add': 'Add boss', 'boss.enterName': 'Enter the boss name',
+  'boss.noKill': 'kill not marked',
+  'boss.opensIn': 'opens in {d} · {t}',
+  'boss.open': 'WINDOW OPEN · closes in {d}',
+  'boss.expired': 'window expired {d} ago — mark the new kill',
+  'boss.lastKilled': 'last "killed": {t}',
+  'boss.killNow': '✓ Killed now',
+  'boss.empty': 'Empty. Add a boss: name + respawn window in hours, then hit "✓ Killed now" after a kill.',
+  'boss.markedNow': 'Marked: killed now',
+  'boss.delConfirm': 'Remove boss "{name}" from the list?',
+  'boss.edit': 'Edit', 'boss.del': 'Delete',
+  'cd.h2': '⏱ Personal cooldowns (dungeon resets etc.)',
+  'cd.namePh': 'e.g. Dungeon…', 'cd.hours': 'Cooldown, h',
+  'cd.empty': 'Empty. Add reset-bound activities so you never miss a window.',
+  'cd.neverRun': 'not run yet', 'cd.available': '✓ available',
+  'cd.againIn': 'again in {d} · {t}',
+  'cd.clearNow': '✓ Cleared now', 'cd.markedNow': 'Marked: cleared now',
+  'cd.delConfirm': 'Delete "{name}"?',
+  'cd.added': 'Added',
+  'foot.text': 'Data is stored only in this browser (localStorage). Export JSON regularly — it\'s your backup. Clearing the site data will erase the history.',
+  'exp.jsonSaved': 'Backup saved', 'exp.csvSaved': 'CSV saved', 'exp.csvNone': 'No data to export',
+  'imp.confirm': 'Replace current data with the imported one?',
+  'imp.badFile': 'Could not read the file: expected JSON exported from this app.',
+  'imp.done': 'Imported',
+  'reset.confirm1': 'Delete ALL data (sessions, prices, combos, net worth, enchants, bosses, dailies)? Restorable only from an exported JSON.',
+  'reset.confirm2': 'Sure? Last warning.', 'reset.done': 'Data cleared',
+  'welcome.title': '👋 Welcome to the Farm Tracker!',
+  'welcome.text': 'This is an offline tracker for your farming and economy. Start with the quick entry on the "Sessions" tab — or load the demo data to see everything in action right away.',
+  'welcome.demo': '✨ Load demo data', 'welcome.hide': 'Hide',
+  'welcome.demoLoaded': 'Demo data loaded — click through the tabs!',
+  'demo.spot1': 'Nest', 'demo.spot2': 'Farm', 'demo.spot3': 'Catacombs',
+  'demo.item': 'Enchant scroll', 'demo.goal': 'Epic set',
+  'demo.boss': 'Crater RB', 'demo.cd': 'Daily dungeon',
+  'sess.editTitle': 'Edit', 'sess.delTitle': 'Delete', 'common.del': 'Delete',
+}
+};
+
+/* ================= данные ================= */
+const LS_KEY = 'l2_farm_tracker_v1';
+const LS_LEGACY_KEY = 'l2e_farm_tracker_v1'; // имя до переименования — данные мигрируют автоматически
+let state = load();
+let lang = state.settings.lang || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+let LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US';
+let editingId = null;
+let prSel = null;
+let editingBossId = null;
+
+function defaultSettings(){
+  return { dailyQuota:0, lastExport:'', waAdena:0, waOther:0, welcomeDismissed:false };
+}
+function load(){
+  try{
+    let raw = localStorage.getItem(LS_KEY);
+    if(raw == null){
+      raw = localStorage.getItem(LS_LEGACY_KEY);
+      if(raw != null) localStorage.setItem(LS_KEY, raw);
+    }
+    if(raw){
+      const s = JSON.parse(raw);
+      return {
+        sessions: Array.isArray(s.sessions) ? s.sessions : [],
+        dailies:  Array.isArray(s.dailies)  ? s.dailies  : [],
+        dailyDone:(s.dailyDone && typeof s.dailyDone === 'object') ? s.dailyDone : {},
+        prices:   Array.isArray(s.prices)   ? s.prices   : [],
+        bosses:   Array.isArray(s.bosses)   ? s.bosses   : [],
+        combos:   Array.isArray(s.combos)   ? s.combos   : [],
+        goals:    Array.isArray(s.goals)    ? s.goals    : [],
+        assets:   Array.isArray(s.assets)   ? s.assets   : [],
+        worth:    Array.isArray(s.worth)    ? s.worth    : [],
+        enchants: Array.isArray(s.enchants) ? s.enchants : [],
+        cds:      Array.isArray(s.cds)      ? s.cds      : [],
+        settings: Object.assign(defaultSettings(),
+          (s.settings && typeof s.settings === 'object') ? s.settings : {})
+      };
+    }
+  }catch(e){ console.error(e); }
+  return { sessions:[], dailies:[], dailyDone:{}, prices:[], bosses:[], combos:[],
+           goals:[], assets:[], worth:[], enchants:[], cds:[], settings: defaultSettings() };
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+/* ---------- утилиты ---------- */
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function t(key, vars){
+  const d = I18N[lang] || I18N.ru;
+  let s = (key in d) ? d[key] : I18N.ru[key];
+  if(s == null) s = key;
+  if(vars) for(const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+const fmt  = n => Math.round(n).toLocaleString(LOCALE);
+const fmtC = n => { const a = Math.abs(n); const ks = lang === 'ru' ? 'к' : 'k';
+  if(a >= 1e6) return (n/1e6).toFixed(1).replace('.', LOCALE === 'ru-RU' ? ',' : '.') + 'M';
+  if(a >= 1e3) return Math.round(n/1e3) + ks;
+  return String(Math.round(n)); };
+const fmtH = n => (Math.round(n*10)/10).toLocaleString(LOCALE);
+const uid  = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad2 = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); };
+const locNow = () => { const d = new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes()); };
+function fmtDur(ms){
+  const m = Math.max(0, Math.round(ms/60000)), h = Math.floor(m/60);
+  return h > 0 ? `${h} h ${m%60} min` : `${m} min`;
+}
+function fmtDT(ts){
+  const d = new Date(ts);
+  return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function daysSince(dateStr){
+  if(!dateStr) return 999;
+  return Math.floor((Date.now() - new Date(dateStr + 'T12:00:00').getTime())/86400e3);
+}
+function avgRate(){
+  const tMin  = state.sessions.reduce((t,s) => t + (Number(s.minutes)||0), 0);
+  const tProf = state.sessions.reduce((t,s) => t + profit(s), 0);
+  return (tMin > 0 && tProf > 0) ? tProf/(tMin/60) : 0;
+}
+
+const itemsSum = s => (s.items||[]).reduce((t,i) => t + (Number(i.qty)||0)*(Number(i.price)||0), 0);
+const income   = s => (Number(s.adena)||0) + itemsSum(s);
+const profit   = s => income(s) - (Number(s.expenses)||0);
+const perHour  = s => Number(s.minutes) > 0 ? profit(s)/(Number(s.minutes)/60) : null;
+const sortedSessions = () => [...state.sessions].sort((a,b) =>
+  a.date === b.date ? (a.id < b.id ? 1 : -1) : (a.date < b.date ? 1 : -1));
+
+let toastTimer;
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400); }
+
+function download(name, content, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+/* ---------- язык ---------- */
+function applyI18nStatic(){
+  document.title = t('app.title');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+}
+function setLang(v){
+  lang = v; LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US';
+  state.settings.lang = v;
+  save(); applyI18nStatic(); renderAll();
+}
+$('#langSel').value = lang;
+$('#langSel').addEventListener('change', e => setLang(e.target.value));
+
+/* ---------- вкладки ---------- */
+function switchTab(name){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + name));
+}
+document.querySelectorAll('nav button').forEach(b =>
+  b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+/* ---------- ⚡ быстрый ввод ---------- */
+function parseQuick(str){
+  const tokens = String(str).trim().split(/\s+/).filter(Boolean);
+  let minutes = null, adena = 0, expenses = 0, kills = 0;
+  const words = [];
+  for(const tk of tokens){
+    const m = tk.match(/^(-?)(\d+(?:[.,]\d+)?)(кк|млн|мм|мин|min|м|m|kk|к|k|ч|h|x)?$/i);
+    if(!m){ words.push(tk); continue; }
+    const sign = m[1] === '-' ? -1 : 1;
+    const v = parseFloat(m[2].replace(',', '.')) * sign;
+    const suf = (m[3]||'').toLowerCase();
+    if(suf === 'x'){ kills += Math.abs(v); continue; }
+    if(!suf || suf === 'мин' || suf === 'min' || suf === 'ч' || suf === 'h'){
+      if(minutes == null) minutes = Math.abs(v) * ((suf === 'ч' || suf === 'h') ? 60 : 1);
+      else words.push(tk);
+    } else {
+      let x = Math.abs(v);
+      if(suf === 'кк' || suf === 'млн' || suf === 'мм' || suf === 'm' || suf === 'м') x *= 1e6;
+      else if(suf === 'к' || suf === 'k') x *= 1e3;
+      if(v < 0) expenses += x; else adena += x;
+    }
+  }
+  return { minutes: minutes || 60, adena, expenses, kills, spot: words.join(' ') };
+}
+function addQuickSession(){
+  const p = parseQuick($('#quickInput').value);
+  if(!p.spot && !p.adena && !p.expenses && !p.kills){ toast(t('quick.bad')); return; }
+  state.sessions.push({ id: uid(), date: todayStr(), minutes: p.minutes, char: '',
+    spot: p.spot, adena: p.adena, items: [], expenses: p.expenses, kills: p.kills, notes: '' });
+  $('#quickInput').value = ''; save(); renderAll();
+  toast(t('quick.added', { p: fmt(p.adena - p.expenses), m: p.minutes,
+    spot: p.spot ? ' · ' + p.spot : '' }));
+}
+$('#btnQuick').addEventListener('click', addQuickSession);
+$('#quickInput').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addQuickSession(); } });
+
+/* ---------- ↩ повтор прошлой сессии ---------- */
+function fillFormFrom(s){
+  $('#fDate').value = s.date || todayStr();
+  $('#fMinutes').value = s.minutes || 60;
+  $('#fChar').value = s.char || '';
+  $('#fSpot').value = s.spot || '';
+  $('#fKills').value = s.kills || '';
+  $('#fAdena').value = s.adena || 0;
+  $('#fExpenses').value = s.expenses || 0;
+  $('#fNotes').value = s.notes || '';
+  $('#itemsBox').innerHTML = '';
+  (s.items||[]).forEach(i => addItemRow(i.name, i.qty, i.price));
+  if(!(s.items||[]).length) addItemRow();
+  recalcItemsTotal();
+}
+$('#btnRepeat').addEventListener('click', () => {
+  const list = sortedSessions();
+  if(!list.length){ toast(t('quick.noPrev')); return; }
+  editingId = null; switchTab('sessions');
+  fillFormFrom({ ...list[0], date: todayStr(), adena: 0, expenses: 0, notes: '' });
+  $('#fSubmit').textContent = t('f.submit');
+  $('#fCancel').hidden = false;
+  $('#sessionForm').scrollIntoView({behavior:'smooth', block:'start'});
+  toast(t('quick.repeatDone'));
+});
+
+/* ---------- редактор предметов в форме ---------- */
+function addItemRow(name = '', qty = '', price = ''){
+  const row = document.createElement('div'); row.className = 'item-row';
+  row.innerHTML =
+    `<input type="text" class="it-name" placeholder="${esc(t('it.name'))}" list="dlItems" value="${esc(name)}">
+     <input type="number" class="it-qty" placeholder="${esc(t('it.qty'))}" min="0" step="any" value="${qty}">
+     <input type="number" class="it-price" placeholder="${esc(t('it.price'))}" min="0" step="any" value="${price}">
+     <span class="it-sum">0</span>
+     <button type="button" class="it-del">✕</button>`;
+  $('#itemsBox').appendChild(row);
+  recalcRow(row);
+}
+function recalcItemsTotal(){
+  let tt = 0;
+  document.querySelectorAll('#itemsBox .item-row').forEach(r => {
+    tt += (+r.querySelector('.it-qty').value || 0) * (+r.querySelector('.it-price').value || 0);
+  });
+  $('#itemsTotal').textContent = fmt(tt);
+}
+function recalcRow(row){
+  const q = +row.querySelector('.it-qty').value || 0;
+  const p = +row.querySelector('.it-price').value || 0;
+  row.querySelector('.it-sum').textContent = fmt(q*p);
+  recalcItemsTotal();
+}
+$('#itemsBox').addEventListener('input', e => {
+  if(e.target.classList.contains('it-qty') || e.target.classList.contains('it-price'))
+    recalcRow(e.target.closest('.item-row'));
+});
+$('#itemsBox').addEventListener('click', e => {
+  if(e.target.classList.contains('it-del')){ e.target.closest('.item-row').remove(); recalcItemsTotal(); }
+});
+$('#btnAddItem').addEventListener('click', () => addItemRow());
+
+/* ---------- форма сессии ---------- */
+function resetForm(){
+  editingId = null;
+  $('#sessionForm').reset();
+  $('#fDate').value = todayStr();
+  $('#fMinutes').value = 60;
+  $('#itemsBox').innerHTML = ''; addItemRow();
+  $('#fSubmit').textContent = t('f.submit');
+  $('#fCancel').hidden = true;
+}
+$('#fCancel').addEventListener('click', resetForm);
+
+$('#sessionForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const spot = $('#fSpot').value.trim();
+  const char = $('#fChar').value.trim();
+  if(!spot && !char){ toast(t('sess.specify')); return; }
+  const items = [...document.querySelectorAll('#itemsBox .item-row')].map(r => ({
+    name:  r.querySelector('.it-name').value.trim(),
+    qty:   +r.querySelector('.it-qty').value || 0,
+    price: +r.querySelector('.it-price').value || 0
+  })).filter(i => i.name);
+  const wasEdit = !!editingId;
+  const s = {
+    id: editingId || uid(),
+    date: $('#fDate').value || todayStr(),
+    minutes: Math.max(0, +$('#fMinutes').value || 0),
+    kills: Math.max(0, +$('#fKills').value || 0),
+    char, spot, items,
+    adena:    Math.max(0, +$('#fAdena').value || 0),
+    expenses: Math.max(0, +$('#fExpenses').value || 0),
+    notes: $('#fNotes').value.trim()
+  };
+  if(editingId){
+    const i = state.sessions.findIndex(x => x.id === editingId);
+    if(i >= 0) state.sessions[i] = s;
+  } else state.sessions.push(s);
+  editingId = null;
+  save(); resetForm(); renderAll();
+  toast(wasEdit ? t('sess.saved') : t('sess.added'));
+});
+
+/* ---------- таблица сессий ---------- */
+function sessRows(list){
+  return list.map(s => {
+    const inc = income(s), p = profit(s), ph = perHour(s);
+    const k = Number(s.kills)||0;
+    const itemsTxt = (s.items||[]).filter(i => i.name).map(i => `${i.name} ×${i.qty} @${fmt(i.price)}`).join('; ');
+    return `<tr>
+      <td>${esc(s.date)}</td>
+      <td>${esc(s.char) || '<span class="muted">—</span>'}</td>
+      <td>${esc(s.spot) || '<span class="muted">—</span>'}${itemsTxt ? ` <span title="${esc(itemsTxt)}" class="fbadge">🧰</span>` : ''}</td>
+      <td class="num">${Number(s.minutes)||0}</td>
+      <td class="num">${k ? k : '<span class="muted">—</span>'}</td>
+      <td class="num pos">${fmt(inc)}</td>
+      <td class="num neg">${fmt(Number(s.expenses)||0)}</td>
+      <td class="num ${p >= 0 ? 'pos' : 'neg'}">${fmt(p)}</td>
+      <td class="num ${p >= 0 ? 'pos' : 'neg'}">${ph == null ? '—' : fmt(ph)}</td>
+      <td class="actions-cell">
+        <button data-act="edit" data-id="${s.id}" title="${esc(t('sess.editTitle'))}">✎</button>
+        <button class="danger" data-act="del" data-id="${s.id}" title="${esc(t('sess.delTitle'))}">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function renderSessions(){
+  const list = sortedSessions();
+  $('#sessTbody').innerHTML = list.length
+    ? sessRows(list)
+    : `<tr><td colspan="10" class="empty">${esc(t('sess.emptyTable'))}</td></tr>`;
+  const tInc  = state.sessions.reduce((tt,s) => tt + income(s), 0);
+  const tExp  = state.sessions.reduce((tt,s) => tt + (Number(s.expenses)||0), 0);
+  const tProf = tInc - tExp;
+  const tMin  = state.sessions.reduce((tt,s) => tt + (Number(s.minutes)||0), 0);
+  const tKil  = state.sessions.reduce((tt,s) => tt + (Number(s.kills)||0), 0);
+  const avg   = tMin > 0 ? tProf/(tMin/60) : null;
+  $('#sessTfoot').innerHTML = list.length ? `<tr>
+    <td colspan="4" class="muted">${esc(t('sess.totalRow', { n: state.sessions.length }))}</td>
+    <td class="num">${tKil || '—'}</td>
+    <td class="num pos">${fmt(tInc)}</td>
+    <td class="num neg">${fmt(tExp)}</td>
+    <td class="num ${tProf >= 0 ? 'pos' : 'neg'}">${fmt(tProf)}</td>
+    <td class="num ${tProf >= 0 ? 'pos' : 'neg'}">${avg == null ? '—' : fmt(avg)}</td>
+    <td></td></tr>` : '';
+}
+$('#sessTbody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const id = b.dataset.id;
+  if(b.dataset.act === 'del'){
+    const s = state.sessions.find(x => x.id === id);
+    if(confirm(t('sess.delConfirm', { date: s ? s.date : '' }))){
+      state.sessions = state.sessions.filter(x => x.id !== id);
+      save(); renderAll(); toast(t('common.deleted'));
+    }
+  } else if(b.dataset.act === 'edit') startEdit(id);
+});
+function startEdit(id){
+  const s = state.sessions.find(x => x.id === id); if(!s) return;
+  editingId = id; switchTab('sessions');
+  fillFormFrom(s);
+  $('#fSubmit').textContent = t('common.saveChanges');
+  $('#fCancel').hidden = false;
+  $('#sessionForm').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- дашборд ---------- */
+function spotStats(){
+  const m = {};
+  state.sessions.forEach(s => {
+    const key = s.spot || '—';
+    if(!m[key]) m[key] = { spot:key, min:0, prof:0, n:0 };
+    m[key].min  += Number(s.minutes) || 0;
+    m[key].prof += profit(s);
+    m[key].n++;
+  });
+  return Object.values(m).map(x => ({
+    ...x, hours: x.min/60,
+    perHour: x.min > 0 ? x.prof/(x.min/60) : null
+  })).sort((a,b) => (b.perHour ?? -Infinity) - (a.perHour ?? -Infinity));
+}
+function charStats(){
+  const m = {};
+  state.sessions.forEach(s => {
+    const key = (s.char||'').trim();
+    if(!key) return;
+    if(!m[key]) m[key] = { char:key, min:0, prof:0, n:0 };
+    m[key].min  += Number(s.minutes) || 0;
+    m[key].prof += profit(s);
+    m[key].n++;
+  });
+  return Object.values(m).map(x => ({
+    ...x, hours: x.min/60,
+    perHour: x.min > 0 ? x.prof/(x.min/60) : null
+  })).sort((a,b) => (b.perHour ?? -Infinity) - (a.perHour ?? -Infinity));
+}
+function chartDailyProfit(){
+  const by = {};
+  state.sessions.forEach(s => { by[s.date] = (by[s.date] || 0) + profit(s); });
+  const dates = Object.keys(by).sort().slice(-30);
+  if(!dates.length) return `<div class="empty">${esc(t('chart.empty'))}</div>`;
+  const vals = dates.map(d => by[d]);
+  const maxV = Math.max(0, ...vals), minV = Math.min(0, ...vals);
+  const W = 920, H = 250, padL = 64, padR = 16, padT = 16, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const y  = v => padT + plotH * (1 - (v - minV) / ((maxV - minV) || 1));
+  const bw = plotW / dates.length;
+  const y0 = y(0);
+  let s = '';
+  [[0, y0], [maxV, y(maxV)], [minV, y(minV)]].forEach(([v, yy]) => {
+    s += `<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}" stroke="#2b303c"/>`;
+    s += `<text x="${padL-8}" y="${yy+4}" fill="#9aa0ad" font-size="11" text-anchor="end">${fmtC(v)}</text>`;
+  });
+  dates.forEach((d, i) => {
+    const v = by[d], yy = y(v), top = Math.min(yy, y0), h = Math.max(1, Math.abs(yy - y0));
+    const x = padL + i*bw + bw*0.14, w = Math.max(3, bw*0.72);
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="2" fill="${v >= 0 ? '#d9a94f' : '#e06c6c'}"><title>${d}: ${fmt(v)}</title></rect>`;
+    if(bw >= 30 || i % 2 === 0)
+      s += `<text x="${x+w/2}" y="${H-14}" fill="#9aa0ad" font-size="10" text-anchor="middle">${d.slice(8,10)}.${d.slice(5,7)}</text>`;
+    if(bw >= 34)
+      s += `<text x="${x+w/2}" y="${top-5}" fill="#e3e5ea" font-size="10" text-anchor="middle">${fmtC(v)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
+}
+function chartWeekday(){
+  if(!state.sessions.length) return `<div class="empty">${esc(t('chart.noData'))}</div>`;
+  const names = t('weekdays').split(',');
+  const by = [0,0,0,0,0,0,0];
+  state.sessions.forEach(s => {
+    const d = new Date(s.date + 'T12:00:00');
+    if(isNaN(d)) return;
+    by[(d.getDay()+6)%7] += profit(s);
+  });
+  const maxVv = Math.max(...by, 0), minV = Math.min(...by, 0);
+  const W = 700, H = 210, padL = 64, padR = 16, padT = 14, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const y  = v => padT + plotH * (1 - (v - minV) / ((maxVv - minV) || 1));
+  const bw = plotW / 7;
+  const y0 = y(0);
+  let s = '';
+  [[0, y0], [maxVv, y(maxVv)], [minV, y(minV)]].forEach(([v, yy]) => {
+    s += `<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}" stroke="#2b303c"/>`;
+    s += `<text x="${padL-8}" y="${yy+4}" fill="#9aa0ad" font-size="11" text-anchor="end">${fmtC(v)}</text>`;
+  });
+  by.forEach((v, i) => {
+    const yy = y(v), top = Math.min(yy, y0), h = Math.max(1, Math.abs(yy - y0));
+    const x = padL + i*bw + bw*0.15, w = bw*0.7;
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="3" fill="${v >= 0 ? '#d9a94f' : '#e06c6c'}"><title>${names[i]}: ${fmt(v)}</title></rect>`;
+    s += `<text x="${x+w/2}" y="${H-10}" fill="#9aa0ad" font-size="11" text-anchor="middle">${names[i]}</text>`;
+    s += `<text x="${x+w/2}" y="${top-5}" fill="#e3e5ea" font-size="10" text-anchor="middle">${fmtC(v)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
+}
+function effStats(){
+  let kills = 0, wMin = 0, n = 0;
+  state.sessions.forEach(s => {
+    const k = Number(s.kills)||0;
+    if(k > 0){ n++; if(Number(s.minutes) > 0){ kills += k; wMin += Number(s.minutes); } }
+  });
+  return { kills, n, kh: wMin > 0 ? kills/(wMin/60) : null };
+}
+function renderSpots(){
+  const rows = spotStats();
+  $('#spotsBox').innerHTML = rows.length ? `<table><thead><tr>
+      <th>${esc(t('th.spot'))}</th><th class="num">${esc(t('th.hours'))}</th><th class="num">${esc(t('th.sessions'))}</th>
+      <th class="num">${esc(t('th.profit'))}</th><th class="num">${esc(t('th.profitH'))}</th></tr></thead><tbody>
+      ${rows.map(r => `<tr>
+        <td>${esc(r.spot)}</td>
+        <td class="num">${fmtH(r.hours)}</td>
+        <td class="num">${r.n}</td>
+        <td class="num ${r.prof >= 0 ? 'pos' : 'neg'}">${fmt(r.prof)}</td>
+        <td class="num ${r.prof >= 0 ? 'pos' : 'neg'}">${r.perHour == null ? '—' : fmt(r.perHour)}</td>
+      </tr>`).join('')}</tbody></table>`
+    : `<div class="empty">${esc(t('spots.empty'))}</div>`;
+}
+function renderChars(){
+  const rows = charStats();
+  $('#charsBox').innerHTML = rows.length ? `<h2>${esc(t('dash.h2Chars'))}</h2>
+    <div class="panel"><table><thead><tr>
+      <th>${esc(t('th.char'))}</th><th class="num">${esc(t('th.hours'))}</th><th class="num">${esc(t('th.sessions'))}</th>
+      <th class="num">${esc(t('th.profit'))}</th><th class="num">${esc(t('th.profitH'))}</th></tr></thead><tbody>
+      ${rows.map(r => `<tr>
+        <td>${esc(r.char)}</td>
+        <td class="num">${fmtH(r.hours)}</td>
+        <td class="num">${r.n}</td>
+        <td class="num ${r.prof >= 0 ? 'pos' : 'neg'}">${fmt(r.prof)}</td>
+        <td class="num ${r.prof >= 0 ? 'pos' : 'neg'}">${r.perHour == null ? '—' : fmt(r.perHour)}</td>
+      </tr>`).join('')}</tbody></table></div>` : '';
+}
+function renderEff(){
+  const e = effStats();
+  $('#effSum').innerHTML = e.kh != null
+    ? t('eff.speed', { kh: fmt(e.kh), killed: fmt(e.kills), n: e.n })
+    : esc(t('eff.hint'));
+  $('#effChart').innerHTML = chartWeekday();
+}
+function renderDashboard(){
+  const tMin  = state.sessions.reduce((tt,s) => tt + (Number(s.minutes)||0), 0);
+  const tProf = state.sessions.reduce((tt,s) => tt + profit(s), 0);
+  const hours = tMin/60, avg = hours > 0 ? tProf/hours : null;
+  const cP = $('#cProfit'); cP.textContent = fmt(tProf); cP.className = 'val ' + (tProf >= 0 ? 'pos' : 'neg');
+  $('#cAvg').textContent = avg == null ? '—' : fmt(avg);
+  $('#cHours').textContent = fmtH(hours);
+  $('#cCount').textContent = state.sessions.length;
+  const best = spotStats().find(r => r.perHour != null && r.perHour > 0);
+  $('#cBest').textContent = best ? best.spot : '—';
+  $('#cBestSub').textContent = best ? t('dash.bestVal', { v: fmt(best.perHour) }) : t('dash.bestSub');
+  const today = state.sessions.filter(s => s.date === todayStr()).reduce((tt,s) => tt + profit(s), 0);
+  const cT = $('#cToday'); cT.textContent = fmt(today); cT.className = 'val ' + (today >= 0 ? 'pos' : 'neg');
+  const quota = +state.settings.dailyQuota || 0;
+  $('#quotaIn').value = quota || '';
+  if(quota > 0){
+    const pctRaw = today/quota*100;
+    const pct = Math.max(0, Math.min(100, pctRaw));
+    $('#quotaBar').style.width = pct + '%';
+    $('#quotaBar').style.background = pct >= 100 ? 'var(--green)' : 'var(--gold)';
+    $('#quotaPct').textContent = t('dash.quotaPct', { p: fmtH(Math.max(0, pctRaw)) });
+  } else {
+    $('#quotaBar').style.width = '0%';
+    $('#quotaPct').textContent = t('dash.noQuota');
+  }
+  const hasData = state.sessions.length || state.prices.length || state.combos.length || state.enchants.length;
+  const days = daysSince(state.settings.lastExport);
+  const bb = $('#backupBanner');
+  if(hasData && days >= 7){
+    bb.hidden = false;
+    bb.textContent = days >= 999 ? t('banner.never') : t('banner.old', { days });
+  } else bb.hidden = true;
+  $('#welcomeBox').hidden = !!hasData || !!state.settings.welcomeDismissed;
+  $('#chartBox').innerHTML = chartDailyProfit();
+  renderSpots(); renderChars(); renderEff();
+}
+$('#quotaIn').addEventListener('change', () => {
+  state.settings.dailyQuota = +$('#quotaIn').value || 0;
+  save(); renderDashboard();
+});
+
+/* ---------- 👋 welcome / демо-данные ---------- */
+function loadDemoData(){
+  const D = n => { const d = new Date(); d.setDate(d.getDate() - n);
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); };
+  const S = (ago, min, ch, spot, adena, exp, kills) =>
+    ({ id: uid(), date: D(ago), minutes: min, char: ch, spot,
+       adena, items: [], expenses: exp, kills, notes: '' });
+  state.settings.dailyQuota = 8000000;
+  state.settings.lastExport = todayStr();
+  state.sessions = [
+    S(0,  90, 'Kain', t('demo.spot1'),  9400000, 320000,  610),
+    S(1, 120, 'Kain', t('demo.spot1'), 11800000, 410000,  780),
+    S(1,  60, 'Siza', t('demo.spot2'),  5100000, 260000,  420),
+    S(2, 150, 'Kain', t('demo.spot3'), 13900000, 590000,  990),
+    S(3,  90, 'Kain', t('demo.spot1'),  8700000, 300000,  570),
+    S(4, 120, 'Siza', t('demo.spot2'),  9600000, 470000,  830),
+    S(5, 180, 'Kain', t('demo.spot3'), 16400000, 700000, 1180),
+    S(6,  60, 'Siza', t('demo.spot2'),  4300000, 240000,  350)
+  ];
+  state.goals = [{ id: uid(), name: t('demo.goal'), target: 500000000, have: 187000000 }];
+  state.prices = [{ id: uid(), name: t('demo.item'), entries: [
+    { date: D(9), price: 210000 }, { date: D(5), price: 225000 }, { date: D(1), price: 240000 } ] }];
+  const killed = new Date(Date.now() - 7*3600e3);
+  state.bosses = [{ id: uid(), name: t('demo.boss'), minH: 8, maxH: 12,
+    killedAt: killed.getFullYear()+'-'+pad2(killed.getMonth()+1)+'-'+pad2(killed.getDate())
+      +'T'+pad2(killed.getHours())+':'+pad2(killed.getMinutes()), note: '' }];
+  state.cds = [{ id: uid(), name: t('demo.cd'), hours: 22, doneAt: '' }];
+  save(); renderAll(); switchTab('dash');
+  toast(t('welcome.demoLoaded'));
+}
+$('#btnDemo').addEventListener('click', loadDemoData);
+$('#btnWelcomeHide').addEventListener('click', () => {
+  state.settings.welcomeDismissed = true;
+  save(); $('#welcomeBox').hidden = true;
+});
+
+/* ---------- дейлики ---------- */
+function renderDailies(){
+  const td = todayStr();
+  const done = state.dailyDone[td] || {};
+  $('#dlToday').innerHTML = state.dailies.length ? state.dailies.map(d => `
+    <div class="daily-row ${done[d.id] ? 'done' : ''}">
+      <input type="checkbox" data-id="${d.id}" ${done[d.id] ? 'checked' : ''}>
+      <span class="grow">${esc(d.name)}</span>
+      <button data-act="delDaily" data-id="${d.id}" class="danger" title="${esc(t('common.del'))}">✕</button>
+    </div>`).join('')
+    : `<div class="empty">${esc(t('dl.empty'))}</div>`;
+  const n = state.dailies.filter(d => done[d.id]).length;
+  $('#dlProgress').textContent = state.dailies.length ? t('dl.progress', { n, total: state.dailies.length }) : '';
+}
+function addDaily(){
+  const n = $('#dlName').value.trim();
+  if(!n){ toast(t('dl.enterName')); return; }
+  state.dailies.push({ id: uid(), name: n });
+  $('#dlName').value = ''; save(); renderDailies();
+}
+$('#btnAddDaily').addEventListener('click', addDaily);
+$('#dlName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addDaily(); } });
+$('#btnTplDaily').addEventListener('click', () => {
+  ['dl.tpl1','dl.tpl2','dl.tpl3','dl.tpl4']
+    .forEach(k => state.dailies.push({ id: uid(), name: t(k) }));
+  save(); renderDailies(); toast(t('dl.templateAdded'));
+});
+$('#dlToday').addEventListener('change', e => {
+  if(e.target.type !== 'checkbox') return;
+  const td = todayStr();
+  if(!state.dailyDone[td]) state.dailyDone[td] = {};
+  if(e.target.checked) state.dailyDone[td][e.target.dataset.id] = true;
+  else delete state.dailyDone[td][e.target.dataset.id];
+  save(); renderDailies();
+});
+$('#dlToday').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act="delDaily"]'); if(!b) return;
+  const id = b.dataset.id;
+  state.dailies = state.dailies.filter(d => d.id !== id);
+  Object.values(state.dailyDone).forEach(m => delete m[id]);
+  save(); renderDailies(); toast(t('common.deleted'));
+});
+
+/* ---------- 🏦 копилки ---------- */
+function renderGoals(){
+  const rate = avgRate();
+  $('#goalsList').innerHTML = state.goals.length ? state.goals.map(g => {
+    const have = Number(g.have)||0, target = Number(g.target)||0;
+    const pct = target > 0 ? Math.min(100, have/target*100) : 0;
+    const rest = Math.max(0, target - have);
+    const eta = (rate > 0 && rest > 0) ? t('goals.eta', { h: fmtH(rest/rate) }) : '';
+    return `<div class="goal-row">
+      <div style="flex:1;min-width:200px">
+        <div><b>${esc(g.name)}</b> <span class="muted">${fmt(have)} / ${fmt(target)} (${fmtH(pct)}%)${esc(eta)}</span></div>
+        <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
+      </div>
+      <input type="number" class="g-dep" data-id="${g.id}" placeholder="${esc(t('goals.amountPh'))}" min="0" step="any" style="width:150px">
+      <button data-gact="dep" data-id="${g.id}">${esc(t('goals.deposit'))}</button>
+      <button class="danger" data-gact="del" data-id="${g.id}">✕</button>
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:14px">${esc(t('goals.empty'))}</div>`;
+}
+$('#btnAddGoal').addEventListener('click', () => {
+  const n = $('#goalName').value.trim();
+  const tt = +$('#goalTarget').value || 0;
+  if(!n || tt <= 0){ toast(t('goals.nameTargetReq')); return; }
+  state.goals.push({ id: uid(), name: n, target: tt, have: +$('#goalHave').value || 0 });
+  $('#goalName').value = ''; $('#goalTarget').value = ''; $('#goalHave').value = '';
+  save(); renderGoals(); toast(t('goals.created'));
+});
+$('#goalsList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-gact]'); if(!b) return;
+  const g = state.goals.find(x => x.id === b.dataset.id); if(!g) return;
+  if(b.dataset.gact === 'dep'){
+    const v = +$(`#goalsList .g-dep[data-id="${b.dataset.id}"]`).value || 0;
+    if(v <= 0){ toast(t('goals.enterAmount')); return; }
+    g.have = (Number(g.have)||0) + v;
+    const pct = g.target > 0 ? Math.min(100, g.have/g.target*100) : 0;
+    save(); renderGoals();
+    toast(t('goals.deposited', { v: fmt(v), p: fmtH(pct) }));
+  } else if(confirm(t('goals.delConfirm', { name: g.name }))){
+    state.goals = state.goals.filter(x => x.id !== g.id);
+    save(); renderGoals();
+  }
+});
+
+/* ---------- 🎯 калькулятор цели ---------- */
+function calcGoal(){
+  const target = +$('#gTarget').value || 0, have = +$('#gHave').value || 0,
+        rate = +$('#gRate').value || 0, daily = +$('#gDaily').value || 0;
+  const box = $('#gOut');
+  if(target <= 0){ box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('g.enter'))}</div>`; return; }
+  const need = target - have;
+  if(need <= 0){ box.innerHTML = `<div class="calc-ok" style="color:var(--green)">${esc(t('g.reached', { v: fmt(-need) }))}</div>`; return; }
+  if(rate <= 0){ box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('g.needRate'))}</div>`; return; }
+  const hours = need/rate;
+  let extra = '';
+  if(daily > 0){
+    const days = hours/daily;
+    const d = new Date(); d.setDate(d.getDate() + Math.ceil(days));
+    extra = t('g.extra', { days: fmtH(days), daily: fmtH(daily), date: d.toLocaleDateString(LOCALE) });
+  }
+  box.innerHTML = t('g.result', { need: fmt(need), hours: fmtH(hours), extra });
+}
+['#gTarget','#gHave','#gRate','#gDaily'].forEach(s => $(s).addEventListener('input', calcGoal));
+
+/* ---------- ⚒️ крафт vs покупка ---------- */
+function addCraftRow(name = '', qty = '', price = ''){
+  const row = document.createElement('div'); row.className = 'cr-row item-row';
+  row.innerHTML =
+    `<input type="text" class="cr-name" placeholder="${esc(t('it.res'))}" value="${esc(name)}">
+     <input type="number" class="cr-qty" placeholder="${esc(t('it.qty'))}" min="0" step="any" value="${qty}">
+     <input type="number" class="cr-price" placeholder="${esc(t('it.price'))}" min="0" step="any" value="${price}">
+     <span class="it-sum">0</span>
+     <button type="button" class="cr-del it-del">✕</button>`;
+  $('#craftBox').appendChild(row);
+  recalcCraftRow(row);
+}
+function recalcCraftRow(row){
+  const q = +row.querySelector('.cr-qty').value || 0;
+  const p = +row.querySelector('.cr-price').value || 0;
+  row.querySelector('.it-sum').textContent = fmt(q*p);
+  calcCraft();
+}
+$('#craftBox').addEventListener('input', e => {
+  if(e.target.matches('.cr-qty,.cr-price')) recalcCraftRow(e.target.closest('.cr-row'));
+});
+$('#craftBox').addEventListener('click', e => {
+  if(e.target.classList.contains('cr-del')){ e.target.closest('.cr-row').remove(); calcCraft(); }
+});
+$('#btnAddCraft').addEventListener('click', () => addCraftRow());
+['#cMarket','#cChance'].forEach(s => $(s).addEventListener('input', calcCraft));
+function calcCraft(){
+  let mats = 0;
+  document.querySelectorAll('#craftBox .cr-row').forEach(r => {
+    mats += (+r.querySelector('.cr-qty').value || 0) * (+r.querySelector('.cr-price').value || 0);
+  });
+  $('#craftTotal').textContent = fmt(mats);
+  const market = +$('#cMarket').value || 0;
+  const p = Math.min(100, Math.max(1, +$('#cChance').value || 100))/100;
+  const box = $('#cOut');
+  if(mats <= 0){ box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('craft.addFirst'))}</div>`; return; }
+  const expected = mats/p;
+  let html = t('craft.matsCost', { v: fmt(mats) });
+  if(p < 1) html += t('craft.expCost', { p: Math.round(p*100), v: fmt(expected) });
+  if(market > 0){
+    const diff = market - expected;
+    const pct = expected > 0 ? Math.abs(diff)/expected*100 : 0;
+    const verdict = diff > 0
+      ? t('craft.craftBetter', { diff: fmt(diff), pct: fmtH(pct) })
+      : t('craft.buyBetter', { diff: fmt(-diff), pct: fmtH(pct) });
+    html += t('craft.marketPrice', { market: fmt(market), verdict });
+  } else html += t('craft.enterMarket');
+  box.innerHTML = `<div class="calc-ok">${html}</div>`;
+}
+
+/* ---------- 🔨 заточка: калькулятор ---------- */
+function parseChanceTable(str){
+  const out = [];
+  const parts = String(str).split(/[,;]+|\s+/).map(s => s.trim()).filter(Boolean);
+  for(const part of parts){
+    const m = part.match(/^(\d+)([-+]\d*)?[:=](\d+(?:[.,]\d+)?)$/);
+    if(!m) continue;
+    const a = +m[1];
+    const ch = parseFloat(m[3].replace(',', '.'));
+    let b = a;
+    if(m[2] && m[2][0] === '+') b = Infinity;
+    else if(m[2] && m[2][0] === '-') b = m[2].length > 1 ? parseInt(m[2].slice(1), 10) : a;
+    if(!(ch >= 0) || isNaN(a)) continue;
+    out.push({ a, b: b < a ? a : b, ch: Math.min(100, ch) });
+  }
+  out.sort((x,y) => x.a - y.a);
+  return out;
+}
+function chanceFor(L){
+  const mode = $('#eMode').value;
+  if(mode === 'formula'){
+    const start = +$('#eStart').value || 0;
+    const decay = +$('#eDecay').value || 0;
+    const floor = +$('#eFloor').value || 0;
+    return Math.max(floor, start - L*decay);
+  }
+  if(mode === 'table'){
+    const tbl = parseChanceTable($('#eTable').value);
+    if(!tbl.length) return 0;
+    for(const e of tbl) if(L >= e.a && L <= e.b) return e.ch;
+    let last = tbl[tbl.length - 1];
+    for(const e of tbl) if(e.a <= L) last = e;
+    return last.ch;
+  }
+  return Math.min(100, Math.max(1, +$('#eChance').value || 0));
+}
+function enchantModeUI(){
+  const mode = $('#eMode').value;
+  $('#wFixed').hidden = mode !== 'fixed';
+  $('#wFormula').hidden = mode !== 'formula';
+  $('#wTable').hidden = mode !== 'table';
+}
+function calcEnchant(){
+  const from = Math.max(0, Math.floor(+$('#eFrom').value || 0));
+  const to = Math.floor(+$('#eTo').value || 0);
+  const cost = +$('#eCost').value || 0;
+  const model = $('#eModel').value;
+  const mode = $('#eMode').value;
+  const box = $('#eOut'), detail = $('#eDetail');
+  detail.innerHTML = '';
+  if(!to || to <= from){ box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('ench.higher'))}</div>`; return; }
+  const ch = [];
+  for(let L = from; L < to; L++) ch.push({ L, c: chanceFor(L) });
+  const stuck = ch.find(x => x.c <= 0);
+  if(stuck){
+    box.innerHTML = `<div class="empty" style="padding:14px">${esc(t('ench.stuck', { lv: stuck.L + 1 }))}</div>`;
+    return;
+  }
+  const pOf = L => ch[L - from].c / 100;
+  const modelName = t(model === 'stay' ? 'ench.failStay' : model === 'drop' ? 'ench.failDrop' : 'ench.failReset');
+  // точное матожидание (марковская цепь)
+  const E = new Array(to + 1).fill(0); E[to] = 0;
+  for(let it = 0; it < 3000; it++){
+    let maxd = 0;
+    for(let L = to - 1; L >= 0; L--){
+      const p = pOf(L);
+      const f = model === 'stay' ? L : model === 'drop' ? Math.max(from, L - 1) : from;
+      const nv = 1 + p*E[L+1] + (1-p)*E[f];
+      const d = Math.abs(nv - E[L]); if(d > maxd) maxd = d;
+      E[L] = nv;
+    }
+    if(maxd < 0.01) break;
+  }
+  const att = E[from], money = att*cost;
+  // симуляция с бюджетом — тяжёлые цепи не должны вешать вкладку
+  const N_MAX = 10000;
+  const BUDGET = 2000000;
+  const perLevel = new Array(to - from).fill(0);
+  const runs = [];
+  let totalUsed = 0;
+  for(let run = 0; run < N_MAX && totalUsed < BUDGET; run++){
+    let L = from, used = 0;
+    while(L < to && used < 500000){
+      perLevel[L - from]++;
+      used++;
+      if(Math.random() < pOf(L)) L++;
+      else L = model === 'stay' ? L : model === 'drop' ? Math.max(from, L - 1) : from;
+    }
+    totalUsed += used;
+    runs.push(used);
+  }
+  const N = runs.length;
+  if(N > 0) for(let i = 0; i < perLevel.length; i++) perLevel[i] /= N;
+  const enough = N >= 200;
+  runs.sort((a,b) => a - b);
+  const q = f => runs[Math.min(runs.length - 1, Math.floor(f*runs.length))];
+  const sim = enough
+    ? t('ench.sim', { n: fmt(N), med: fmtH(q(0.5)), medc: fmt(q(0.5)*cost),
+        p75: fmtH(q(0.75)), p75c: fmt(q(0.75)*cost), p90: fmtH(q(0.9)), p90c: fmt(q(0.9)*cost) })
+    : t('ench.simSkipped');
+  const chanceDesc = mode === 'fixed' ? t('ench.descFixed', { p: fmtH(ch[0].c) })
+    : mode === 'formula' ? t('ench.descFormula', { start: fmtH(ch[0].c),
+        decay: fmtH(+$('#eDecay').value || 0), floor: fmtH(+$('#eFloor').value || 0) })
+    : t('ench.descTable');
+  box.innerHTML = t('ench.result', { from, to, chance: chanceDesc, model: modelName,
+    att: fmtH(att), money: fmt(money), sim });
+  let rows = '';
+  ch.forEach(x => {
+    const avg = perLevel[x.L - from];
+    rows += `<tr><td class="num">+${x.L} → +${x.L + 1}</td><td class="num">${fmtH(x.c)}%</td>
+      <td class="num">${fmtH(avg)}</td><td class="num neg">${fmt(avg*cost)}</td></tr>`;
+  });
+  detail.innerHTML = `<div class="panel" style="padding:12px;overflow-x:auto">
+    <div class="muted" style="font-size:12px;margin-bottom:6px">${esc(t('ench.detailNote'))}</div>
+    <table><thead><tr><th class="num">${esc(t('ench.colLevel'))}</th><th class="num">${esc(t('ench.colChance'))}</th>
+    <th class="num">${esc(t('ench.colAttempts'))}</th><th class="num">${esc(t('ench.colCost'))}</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+['#eFrom','#eTo','#eChance','#eCost','#eStart','#eDecay','#eFloor','#eTable'].forEach(s =>
+  $(s).addEventListener('input', calcEnchant));
+['#eModel','#eMode'].forEach(s =>
+  $(s).addEventListener('change', () => { enchantModeUI(); calcEnchant(); }));
+
+/* ---------- 📋 лог заточки ---------- */
+$('#enchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const item = $('#enItem').value.trim();
+  if(!item){ toast(t('elog.enterItem')); return; }
+  state.enchants.unshift({ id: uid(), date: $('#enDate').value || todayStr(), item,
+    from: +$('#enFrom').value || 0, to: +$('#enTo').value || 0,
+    result: $('#enRes').value, cost: +$('#enCost').value || 0 });
+  $('#enItem').value = ''; $('#enCost').value = '';
+  $('#enDate').value = todayStr();
+  save(); renderEnchants(); toast(t('elog.entryAdded'));
+});
+function renderEnchants(){
+  const list = state.enchants;
+  const total = list.length;
+  const ok = list.filter(x => x.result === 'ok').length;
+  const spent = list.reduce((tt,x) => tt + (Number(x.cost)||0), 0);
+  const climbed = list.filter(x => x.result === 'ok')
+    .reduce((tt,x) => tt + Math.max(0, (Number(x.to)||0) - (Number(x.from)||0)), 0);
+  $('#enchStats').innerHTML = total
+    ? t('elog.stats', { total, ok, pct: fmtH(ok/total*100), spent: fmt(spent) }) +
+      (ok > 0 ? t('elog.perSuccess', { v: fmt(spent/ok) }) : '') +
+      (climbed > 0 ? t('elog.perPlus', { v: fmt(spent/climbed) }) : '') +
+      t('elog.cmpHint')
+    : t('elog.empty');
+  $('#enchTbody').innerHTML = list.length ? list.map(x => `<tr>
+      <td>${esc(x.date)}</td><td>${esc(x.item)}</td>
+      <td class="num">${Number(x.from)||0} → ${Number(x.to)||0}</td>
+      <td class="${x.result === 'ok' ? 'pos' : 'neg'}">${x.result === 'ok' ? '✓' : '✕'}</td>
+      <td class="num neg">${fmt(Number(x.cost)||0)}</td>
+      <td class="actions-cell"><button class="danger" data-edenl="${x.id}">✕</button></td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty">${esc(t('elog.emptyTable'))}</td></tr>`;
+}
+$('#enchTbody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-edenl]'); if(!b) return;
+  state.enchants = state.enchants.filter(x => x.id !== b.dataset.edenl);
+  save(); renderEnchants();
+});
+
+/* ---------- 💰 цены аукциона ---------- */
+function lastEntry(it){ return [...it.entries].sort((a,b) => a.date < b.date ? -1 : 1).at(-1) || null; }
+function renderPrices(){
+  const list = [...state.prices].sort((a,b) => {
+    const la = lastEntry(a), lb = lastEntry(b);
+    return (lb ? lb.date : '').localeCompare(la ? la.date : '');
+  });
+  $('#prList').innerHTML = list.length ? `<table><thead><tr>
+      <th>${esc(t('pr.item'))}</th><th class="num">${esc(t('pr.current'))}</th><th class="num">${esc(t('pr.prev'))}</th>
+      <th class="num">Δ</th><th class="num">${esc(t('pr.updated'))}</th></tr></thead><tbody>` +
+    list.map(it => {
+      const es = [...it.entries].sort((a,b) => a.date < b.date ? -1 : 1);
+      const last = es.at(-1), prev = es.at(-2);
+      const d = (last && prev && prev.price > 0) ? (last.price - prev.price)/prev.price*100 : null;
+      return `<tr class="pr-row ${prSel === it.id ? 'sel' : ''}" data-id="${it.id}">
+        <td>${esc(it.name)}</td>
+        <td class="num">${last ? fmt(last.price) : '—'}</td>
+        <td class="num">${prev ? fmt(prev.price) : '—'}</td>
+        <td class="num ${d == null ? '' : d >= 0 ? 'pos' : 'neg'}">${d == null ? '—' : (d >= 0 ? '+' : '') + fmtH(d) + '%'}</td>
+        <td class="num muted">${last ? esc(last.date) : '—'}</td></tr>`;
+    }).join('') + '</tbody></table>'
+    : `<div class="empty">${esc(t('pr.empty'))}</div>`;
+  renderPrDetail();
+}
+function sparkline(vals){
+  if(vals.length < 2) return `<div class="muted" style="margin:10px 0">${esc(t('pr.need2'))}</div>`;
+  const W = 320, H = 80, p = 10;
+  const mn = Math.min(...vals), mx = Math.max(...vals), rng = (mx - mn) || 1;
+  const pts = vals.map((v,i) =>
+    `${(p + i*(W-2*p)/(vals.length-1)).toFixed(1)},${(H - p - (v-mn)/rng*(H-2*p)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;margin:8px 0">
+    <polyline points="${pts}" fill="none" stroke="#d9a94f" stroke-width="2"/>
+    <text x="${p}" y="${H-1}" fill="#9aa0ad" font-size="9">${fmtC(mn)}</text>
+    <text x="${W-p}" y="10" fill="#9aa0ad" font-size="9" text-anchor="end">${fmtC(mx)}</text></svg>`;
+}
+function renderPrDetail(){
+  const it = state.prices.find(x => x.id === prSel);
+  const box = $('#prDetail');
+  if(!it){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const es = [...it.entries].sort((a,b) => a.date < b.date ? -1 : 1);
+  box.innerHTML = `
+    <h3 style="margin:20px 0 10px">${esc(it.name)}</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input type="number" id="prNewPrice" placeholder="${esc(t('pr.newPricePh'))}" min="0" step="any" style="width:170px">
+      <input type="date" id="prNewDate" value="${todayStr()}" style="width:180px">
+      <button id="btnAddPrice" class="primary">${esc(t('pr.record'))}</button>
+      <button id="btnDelPriceItem" class="danger">${esc(t('pr.delItem'))}</button>
+    </div>
+    ${sparkline(es.map(e => e.price))}
+    <table><thead><tr><th>${esc(t('f.date'))}</th><th class="num">${esc(t('pr.current'))}</th><th class="num">${esc(t('pr.deltaPrev'))}</th><th></th></tr></thead><tbody>
+    ${es.length ? es.map((e,i) => {
+      const prev = i > 0 ? es[i-1].price : null;
+      const d = prev ? (e.price - prev)/prev*100 : null;
+      return `<tr><td>${esc(e.date)}</td><td class="num">${fmt(e.price)}</td>
+        <td class="num ${d == null ? '' : d >= 0 ? 'pos' : 'neg'}">${d == null ? '—' : (d >= 0 ? '+' : '') + fmtH(d) + '%'}</td>
+        <td><button data-prdel="${esc(e.date)}" class="danger" style="padding:2px 8px">✕</button></td></tr>`;
+    }).join('') : `<tr><td colspan="4" class="empty">${esc(t('pr.noEntries'))}</td></tr>`}
+    </tbody></table>`;
+  $('#btnAddPrice').onclick = () => {
+    const v = +$('#prNewPrice').value || 0;
+    if(v <= 0){ toast(t('pr.enterPrice')); return; }
+    const date = $('#prNewDate').value || todayStr();
+    it.entries = it.entries.filter(x => x.date !== date); // одна запись на дату
+    it.entries.push({ date, price: v });
+    save(); renderPrices(); renderDashboard(); toast(t('pr.recorded'));
+  };
+  $('#btnDelPriceItem').onclick = () => {
+    if(confirm(t('pr.delConfirm', { name: it.name }))){
+      state.prices = state.prices.filter(x => x.id !== it.id);
+      prSel = null; save(); renderPrices();
+    }
+  };
+  box.querySelectorAll('button[data-prdel]').forEach(b => b.onclick = () => {
+    it.entries = it.entries.filter(x => x.date !== b.dataset.prdel);
+    save(); renderPrices();
+  });
+}
+$('#prList').addEventListener('click', e => {
+  const r = e.target.closest('.pr-row');
+  if(r){ prSel = r.dataset.id; renderPrices(); }
+});
+function addPriceItem(){
+  const n = $('#prName').value.trim();
+  if(!n){ toast(t('pr.enterName')); return; }
+  const it = { id: uid(), name: n, entries: [] };
+  state.prices.push(it); prSel = it.id;
+  $('#prName').value = ''; save(); renderPrices(); toast(t('pr.added'));
+}
+$('#btnAddPriceItem').addEventListener('click', addPriceItem);
+$('#prName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); addPriceItem(); } });
+
+/* ---------- 🔗 связки (перепродажа) ---------- */
+function addTradeRow(boxId, name = '', qty = '', price = ''){
+  const row = document.createElement('div'); row.className = 'item-row';
+  row.innerHTML =
+    `<input type="text" class="tr-name" placeholder="${esc(t('it.name'))}" value="${esc(name)}">
+     <input type="number" class="tr-qty" placeholder="${esc(t('it.qty'))}" min="0" step="any" value="${qty}">
+     <input type="number" class="tr-price" placeholder="${esc(t('it.price'))}" min="0" step="any" value="${price}">
+     <button type="button" class="it-del tr-del">✕</button>`;
+  $(boxId).appendChild(row);
+}
+function collectRows(boxId){
+  return [...document.querySelectorAll(boxId + ' .item-row')].map(r => ({
+    name:  r.querySelector('.tr-name').value.trim(),
+    qty:   +r.querySelector('.tr-qty').value || 0,
+    price: +r.querySelector('.tr-price').value || 0
+  })).filter(x => x.name);
+}
+function calcCombo(){
+  const buys  = collectRows('#buysBox');
+  const sells = collectRows('#sellsBox');
+  const fee = Math.min(100, Math.max(0, +$('#cbFee').value || 0))/100;
+  const cost  = buys.reduce((tt,x)  => tt + x.qty*x.price, 0);
+  const gross = sells.reduce((tt,x) => tt + x.qty*x.price, 0);
+  const net   = gross*(1 - fee);
+  const prof  = net - cost;
+  const roi   = cost > 0 ? prof/cost*100 : 0;
+  $('#buysTotal').textContent  = fmt(cost);
+  $('#sellsTotal').textContent = fmt(net);
+  $('#cbOut').innerHTML = (cost > 0 || gross > 0)
+    ? t('combo.result', { cls: prof >= 0 ? 'pos' : 'neg', p: fmt(prof), roi: fmtH(roi) })
+    : t('combo.hint');
+  return { buys, sells, cost, net, prof, roi };
+}
+['#buysBox','#sellsBox'].forEach(id => {
+  $(id).addEventListener('input', calcCombo);
+  $(id).addEventListener('click', e => {
+    if(e.target.classList.contains('tr-del')){ e.target.closest('.item-row').remove(); calcCombo(); }
+  });
+});
+$('#btnAddBuy').addEventListener('click', () => addTradeRow('#buysBox'));
+$('#btnAddSell').addEventListener('click', () => addTradeRow('#sellsBox'));
+$('#cbFee').addEventListener('input', calcCombo);
+$('#btnSaveCombo').addEventListener('click', () => {
+  const c = calcCombo();
+  if(!c.cost && !c.net){ toast(t('combo.needOne')); return; }
+  state.combos.unshift({ id: uid(), name: $('#cbName').value.trim() || t('combo.untitled'),
+    date: todayStr(), buys: c.buys, sells: c.sells,
+    cost: c.cost, net: c.net, prof: c.prof, roi: c.roi });
+  $('#cbName').value = '';
+  save(); renderCombos(); toast(t('combo.saved'));
+});
+function renderCombos(){
+  const list = [...state.combos].sort((a,b) => b.roi - a.roi);
+  $('#comboTbody').innerHTML = list.length ? list.map(c => `
+    <tr>
+      <td>${esc(c.name)}</td>
+      <td class="num muted">${esc(c.date)}</td>
+      <td class="num neg">${fmt(c.cost)}</td>
+      <td class="num">${fmt(c.net)}</td>
+      <td class="num ${c.prof >= 0 ? 'pos' : 'neg'}">${fmt(c.prof)}</td>
+      <td class="num ${c.prof >= 0 ? 'pos' : 'neg'}">${fmtH(c.roi)}%</td>
+      <td class="actions-cell"><button class="danger" data-cdel="${c.id}" title="${esc(t('common.del'))}">✕</button></td>
+    </tr>`).join('')
+    : `<tr><td colspan="7" class="empty">${esc(t('combo.empty'))}</td></tr>`;
+}
+$('#comboTbody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cdel]'); if(!b) return;
+  if(confirm(t('combo.delConfirm'))){
+    state.combos = state.combos.filter(c => c.id !== b.dataset.cdel);
+    save(); renderCombos();
+  }
+});
+
+/* ---------- 💎 капитал ---------- */
+function lastPriceOf(name){
+  const key = String(name||'').trim().toLowerCase();
+  if(!key) return 0;
+  const it = state.prices.find(p => p.name.toLowerCase() === key);
+  if(!it || !it.entries.length) return 0;
+  const es = [...it.entries].sort((a,b) => a.date < b.date ? -1 : 1);
+  return es[es.length-1].price || 0;
+}
+function addAssetRow(name = '', qty = '', price = ''){
+  const row = document.createElement('div'); row.className = 'item-row';
+  row.innerHTML =
+    `<input type="text" class="as-name" placeholder="${esc(t('it.name'))}" list="dlItems" value="${esc(name)}">
+     <input type="number" class="as-qty" placeholder="${esc(t('it.qty'))}" min="0" step="any" value="${qty}">
+     <input type="number" class="as-price" placeholder="${esc(t('it.price'))}" min="0" step="any" value="${price}">
+     <span class="it-sum">0</span>
+     <button type="button" class="it-del as-del">✕</button>`;
+  $('#assetsBox').appendChild(row);
+  recalcAssetRow(row);
+}
+function calcWorth(){
+  let items = 0;
+  const assets = [];
+  document.querySelectorAll('#assetsBox .item-row').forEach(r => {
+    const name = r.querySelector('.as-name').value.trim();
+    const q = +r.querySelector('.as-qty').value || 0;
+    const pv = r.querySelector('.as-price').value;
+    const p = (pv !== '' && pv != null) ? (+pv || 0) : lastPriceOf(name);
+    items += q*p;
+    if(name) assets.push({ id: r.dataset.aid || uid(), name, qty: q, price: pv === '' ? null : (+pv || 0) });
+  });
+  const adena = +$('#waAdena').value || 0, other = +$('#waOther').value || 0;
+  const total = items + adena + other;
+  $('#waOut').innerHTML = total > 0
+    ? t('cap.result', { total: fmt(total), adena: adena > 0 ? t('cap.resultAdena', { v: fmt(adena) }) : '' })
+    : t('cap.hint');
+  state.settings.waAdena = adena; state.settings.waOther = other;
+  state.assets = assets;
+  save();
+  return { items, adena, other, total };
+}
+function recalcAssetRow(row){
+  const q = +row.querySelector('.as-qty').value || 0;
+  const pv = row.querySelector('.as-price').value;
+  const p = (pv !== '' && pv != null) ? (+pv || 0) : lastPriceOf(row.querySelector('.as-name').value);
+  row.querySelector('.it-sum').textContent = fmt(q*p);
+  calcWorth();
+}
+$('#assetsBox').addEventListener('input', e => {
+  if(e.target.matches('.as-qty,.as-price,.as-name')) recalcAssetRow(e.target.closest('.item-row'));
+});
+$('#assetsBox').addEventListener('click', e => {
+  if(e.target.classList.contains('as-del')){ e.target.closest('.item-row').remove(); calcWorth(); }
+});
+$('#btnAddAsset').addEventListener('click', () => addAssetRow());
+['#waAdena','#waOther'].forEach(s => $(s).addEventListener('input', calcWorth));
+$('#btnFixWorth').addEventListener('click', () => {
+  const w = calcWorth();
+  if(w.total <= 0){ toast(t('cap.zero')); return; }
+  state.worth.unshift({ at: locNow(), value: w.total });
+  save(); renderWorth(); toast(t('cap.fixSaved', { v: fmt(w.total) }));
+});
+function renderWorth(){
+  const list = state.worth;
+  $('#worthChart').innerHTML = sparkline(list.length > 1 ? [...list].reverse().map(x => x.value) : list.map(x => x.value));
+  $('#worthList').innerHTML = list.length
+    ? `<table><thead><tr><th>${esc(t('cap.when'))}</th><th class="num">${esc(t('cap.worthCol'))}</th><th></th></tr></thead><tbody>` +
+      list.map((x,i) => `<tr>
+        <td class="muted">${esc(String(x.at).replace('T',' '))}</td>
+        <td class="num pos">${fmt(x.value)}</td>
+        <td><button class="danger" data-wdel="${i}" style="padding:2px 8px">✕</button></td></tr>`).join('') +
+      '</tbody></table>'
+    : `<div class="muted" style="font-size:12px">${esc(t('cap.histHint'))}</div>`;
+}
+$('#worthList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-wdel]'); if(!b) return;
+  state.worth.splice(+b.dataset.wdel, 1);
+  save(); renderWorth();
+});
+
+/* ---------- 🐉 боссы ---------- */
+function resetBossForm(){
+  editingBossId = null;
+  $('#bossForm').reset();
+  $('#bossMin').value = 8; $('#bossMax').value = 12;
+  $('#bossSubmit').textContent = t('boss.add');
+  $('#bossCancel').hidden = true;
+}
+$('#bossCancel').addEventListener('click', resetBossForm);
+$('#bossForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#bossName').value.trim();
+  if(!name){ toast(t('boss.enterName')); return; }
+  const minH = Math.max(0, +$('#bossMin').value || 0);
+  const maxH = Math.max(minH, +$('#bossMax').value || minH);
+  const b = { id: editingBossId || uid(), name, minH, maxH,
+    killedAt: $('#bossKilled').value || '', note: $('#bossNote').value.trim() };
+  if(editingBossId){
+    const i = state.bosses.findIndex(x => x.id === editingBossId);
+    if(i >= 0) state.bosses[i] = b;
+  } else state.bosses.push(b);
+  editingBossId = null;
+  save(); resetBossForm(); renderBosses(); toast(t('common.saved'));
+});
+function renderBosses(){
+  const now = Date.now();
+  const list = state.bosses.map(b => {
+    const k = b.killedAt ? new Date(b.killedAt).getTime() : null;
+    const ok = k != null && !isNaN(k);
+    return { ...b, k: ok ? k : null,
+      ws: ok ? k + (Number(b.minH)||0)*3600e3 : null,
+      we: ok ? k + (Number(b.maxH)||0)*3600e3 : null };
+  }).sort((a,b) => {
+    const rank = x => x.k == null ? 3 : (now < x.ws ? 1 : now <= x.we ? 0 : 2);
+    return rank(a) - rank(b) || ((a.ws ?? Infinity) - (b.ws ?? Infinity));
+  });
+  $('#bossList').innerHTML = list.length ? list.map(b => {
+    let st, cls;
+    if(b.k == null){ st = t('boss.noKill'); cls = 'muted'; }
+    else if(now < b.ws){ st = t('boss.opensIn', { d: fmtDur(b.ws - now), t: fmtDT(b.ws) }); cls = 'muted'; }
+    else if(now <= b.we){ st = t('boss.open', { d: fmtDur(b.we - now) }); cls = 'st-open'; }
+    else { st = t('boss.expired', { d: fmtDur(now - b.we) }); cls = 'st-exp'; }
+    return `<div class="boss-row">
+      <div>
+        <b>${esc(b.name)}</b> <span class="fbadge">${Number(b.minH)}–${Number(b.maxH)} h</span>
+        ${b.note ? `<span class="muted"> · ${esc(b.note)}</span>` : ''}
+        ${b.killedAt ? `<div class="muted" style="font-size:12px">${esc(t('boss.lastKilled', { t: String(b.killedAt).replace('T',' ') }))}</div>` : ''}
+        <div class="${cls}" style="font-size:14px;margin-top:2px">${esc(st)}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button data-bact="killed" data-id="${b.id}">${esc(t('boss.killNow'))}</button>
+        <button data-bact="edit" data-id="${b.id}" title="${esc(t('sess.editTitle'))}">✎</button>
+        <button class="danger" data-bact="del" data-id="${b.id}" title="${esc(t('common.del'))}">✕</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:16px">${esc(t('boss.empty'))}</div>`;
+}
+$('#bossList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-bact]'); if(!b) return;
+  const id = b.dataset.id;
+  const boss = state.bosses.find(x => x.id === id);
+  if(b.dataset.bact === 'killed'){
+    if(boss){ boss.killedAt = locNow(); save(); renderBosses(); toast(t('boss.markedNow')); }
+  } else if(b.dataset.bact === 'del'){
+    if(confirm(t('boss.delConfirm', { name: boss ? boss.name : '' }))){
+      state.bosses = state.bosses.filter(x => x.id !== id);
+      if(editingBossId === id) resetBossForm();
+      save(); renderBosses(); toast(t('common.deleted'));
+    }
+  } else if(b.dataset.bact === 'edit' && boss){
+    editingBossId = id;
+    $('#bossName').value = boss.name;
+    $('#bossMin').value = boss.minH; $('#bossMax').value = boss.maxH;
+    $('#bossKilled').value = boss.killedAt || '';
+    $('#bossNote').value = boss.note || '';
+    $('#bossSubmit').textContent = t('common.saveChanges');
+    $('#bossCancel').hidden = false;
+    $('#bossForm').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+/* ---------- ⏱ личные кулдауны ---------- */
+$('#cdForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#cdName').value.trim();
+  if(!name){ toast(t('boss.enterName')); return; }
+  state.cds.push({ id: uid(), name, hours: Math.max(0.5, +$('#cdHours').value || 22), doneAt: '' });
+  $('#cdName').value = ''; save(); renderCds(); toast(t('cd.added'));
+});
+function renderCds(){
+  const now = Date.now();
+  const list = [...state.cds].sort((a,b) => {
+    const rank = x => {
+      if(!x.doneAt) return 0;
+      const tt = new Date(x.doneAt).getTime() + (Number(x.hours)||0)*3600e3;
+      return isNaN(tt) || tt <= now ? 0 : 1;
+    };
+    return rank(a) - rank(b) || a.name.localeCompare(b.name);
+  });
+  $('#cdList').innerHTML = list.length ? list.map(c => {
+    let st, cls = 'muted';
+    const tt = c.doneAt ? new Date(c.doneAt).getTime() + (Number(c.hours)||0)*3600e3 : null;
+    if(tt == null || isNaN(tt)){ st = t('cd.neverRun'); }
+    else if(tt <= now){ st = t('cd.available'); cls = 'pos'; }
+    else { st = t('cd.againIn', { d: fmtDur(tt - now), t: fmtDT(tt) }); }
+    return `<div class="daily-row">
+      <span class="grow"><b>${esc(c.name)}</b> <span class="fbadge">${Number(c.hours)} h</span>
+        <div class="${cls}" style="font-size:13px;font-weight:${cls === 'pos' ? 600 : 400}">${esc(st)}</div></span>
+      <button data-cdact="done" data-id="${c.id}">${esc(t('cd.clearNow'))}</button>
+      <button class="danger" data-cdact="del" data-id="${c.id}">✕</button>
+    </div>`;
+  }).join('') : `<div class="empty" style="padding:14px">${esc(t('cd.empty'))}</div>`;
+}
+$('#cdList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cdact]'); if(!b) return;
+  const c = state.cds.find(x => x.id === b.dataset.id); if(!c) return;
+  if(b.dataset.cdact === 'done'){
+    c.doneAt = locNow(); save(); renderCds(); toast(t('cd.markedNow'));
+  } else if(confirm(t('cd.delConfirm', { name: c.name }))){
+    state.cds = state.cds.filter(x => x.id !== c.id);
+    save(); renderCds();
+  }
+});
+
+/* ---------- экспорт / импорт / сброс ---------- */
+$('#btnExportJson').addEventListener('click', () => {
+  state.settings.lastExport = todayStr();
+  state.settings.lang = lang;
+  save();
+  download('l2-farm-backup-' + todayStr() + '.json', JSON.stringify(state, null, 2), 'application/json');
+  toast(t('exp.jsonSaved'));
+});
+$('#btnImportJson').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const s = JSON.parse(r.result);
+      if(!s || !Array.isArray(s.sessions)) throw new Error('bad format');
+      if(!confirm(t('imp.confirm'))) return;
+      state = {
+        sessions: s.sessions,
+        dailies:  Array.isArray(s.dailies)  ? s.dailies  : [],
+        dailyDone:(s.dailyDone && typeof s.dailyDone === 'object') ? s.dailyDone : {},
+        prices:   Array.isArray(s.prices)   ? s.prices   : [],
+        bosses:   Array.isArray(s.bosses)   ? s.bosses   : [],
+        combos:   Array.isArray(s.combos)   ? s.combos   : [],
+        goals:    Array.isArray(s.goals)    ? s.goals    : [],
+        assets:   Array.isArray(s.assets)   ? s.assets   : [],
+        worth:    Array.isArray(s.worth)    ? s.worth    : [],
+        enchants: Array.isArray(s.enchants) ? s.enchants : [],
+        cds:      Array.isArray(s.cds)      ? s.cds      : [],
+        settings: Object.assign(defaultSettings(),
+          (s.settings && typeof s.settings === 'object') ? s.settings : {})
+      };
+      if(state.settings.lang && state.settings.lang !== lang){ lang = state.settings.lang; LOCALE = lang === 'ru' ? 'ru-RU' : 'en-US'; }
+      else state.settings.lang = lang;
+      prSel = null;
+      $('#langSel').value = lang;
+      initDynamicInputs();
+      save(); applyI18nStatic(); renderAll(); toast(t('imp.done'));
+    }catch(err){ alert(t('imp.badFile')); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+$('#btnExportCsv').addEventListener('click', () => {
+  if(!state.sessions.length){ toast(t('exp.csvNone')); return; }
+  const head = [t('th.date'), t('th.char'), t('th.spot'), t('th.min'), t('th.kills'),
+    t('th.income'), t('th.drops'), t('th.expense'), t('th.profit'), t('th.profitH'),
+    t('f.itemsLbl'), t('f.note')];
+  const rows = state.sessions.map(s => [
+    s.date, s.char || '', s.spot || '', Number(s.minutes)||0, Number(s.kills)||0,
+    income(s), itemsSum(s), Number(s.expenses)||0, profit(s),
+    perHour(s) == null ? '' : Math.round(perHour(s)),
+    (s.items||[]).filter(i => i.name).map(i => `${i.name} x${i.qty} @${i.price}`).join('; '),
+    s.notes || ''
+  ]);
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = '\uFEFF' + [head, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+  download('l2-farm-' + todayStr() + '.csv', csv, 'text/csv;charset=utf-8');
+  toast(t('exp.csvSaved'));
+});
+$('#btnReset').addEventListener('click', () => {
+  if(confirm(t('reset.confirm1')) && confirm(t('reset.confirm2'))){
+    state = { sessions:[], dailies:[], dailyDone:{}, prices:[], bosses:[], combos:[],
+              goals:[], assets:[], worth:[], enchants:[], cds:[], settings: defaultSettings() };
+    state.settings.lang = lang;
+    prSel = null;
+    initDynamicInputs();
+    save(); renderAll(); toast(t('reset.done'));
+  }
+});
+
+/* ---------- автоподсказки ---------- */
+function populateDatalists(){
+  const uniq = key => [...new Set(state.sessions.map(key).filter(Boolean))];
+  $('#dlSpots').innerHTML = uniq(s => s.spot).map(v => `<option value="${esc(v)}">`).join('');
+  $('#dlChars').innerHTML = uniq(s => s.char).map(v => `<option value="${esc(v)}">`).join('');
+  const items = [];
+  state.sessions.forEach(s => (s.items||[]).forEach(i => { if(i.name) items.push(i.name); }));
+  state.assets.forEach(a => { if(a.name) items.push(a.name); });
+  $('#dlItems').innerHTML = [...new Set(items)].map(v => `<option value="${esc(v)}">`).join('');
+}
+
+/* ---------- динамические поля после импорта/сброса ---------- */
+function initDynamicInputs(){
+  $('#itemsBox').innerHTML = ''; addItemRow();
+  $('#craftBox').innerHTML = ''; addCraftRow();
+  $('#buysBox').innerHTML = ''; addTradeRow('#buysBox');
+  $('#sellsBox').innerHTML = ''; addTradeRow('#sellsBox');
+  $('#assetsBox').innerHTML = '';
+  state.assets.forEach(a => addAssetRow(a.name, a.qty, a.price == null ? '' : a.price));
+  if(!state.assets.length) addAssetRow();
+  if(state.settings.waAdena) $('#waAdena').value = state.settings.waAdena; else $('#waAdena').value = '';
+  if(state.settings.waOther) $('#waOther').value = state.settings.waOther; else $('#waOther').value = '';
+  $('#fDate').value = todayStr();
+  $('#enDate').value = todayStr();
+}
+
+/* ---------- рендер и запуск ---------- */
+function renderAll(){
+  renderDashboard(); renderSessions(); renderDailies();
+  renderPrices(); renderCombos(); renderBosses(); renderCds();
+  renderGoals(); renderEnchants(); renderWorth(); populateDatalists();
+}
+applyI18nStatic();
+initDynamicInputs();
+calcCombo();
+calcWorth();
+(function prefillRate(){
+  const r = avgRate();
+  if(r > 0 && !$('#gRate').value) $('#gRate').value = Math.round(r);
+})();
+calcGoal();
+calcEnchant();
+renderAll();
+setInterval(() => { renderBosses(); renderCds(); }, 60000);
+</script>
+</body>
+</html>
